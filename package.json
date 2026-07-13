@@ -1,0 +1,21 @@
+{
+  "name": "clints-geography-golf",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "audit": "node scripts/audit-levels.mjs",
+    "ace-sim": "node scripts/ace-sim.mjs",
+    "gen-images": "node scripts/generate-place-images.mjs",
+    "build": "tsc && node scripts/audit-levels.mjs && vite build",
+    "preview": "vite preview --host 0.0.0.0"
+  },
+  "dependencies": {
+    "phaser": "^3.90.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5"
+  }
+}
