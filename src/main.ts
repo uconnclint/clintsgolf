@@ -2235,19 +2235,46 @@ syncMuteButton();
 const speakFactButton = getElement<HTMLButtonElement>("speak-fact-button");
 const speechSupported = "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
 
+// Pre-recorded narration (Kokoro af_heart) for the fixed fact sentences. A hit
+// plays a real clip; anything not in the manifest (or a clip that fails to load)
+// falls through to the browser voice below, so nothing ever goes silent.
+// vo-manifest.json is the set of fact keys that have a clip; the key is the same
+// h*31 hash build-voiceover.mjs used to name the files.
+const voKeys = new Set<string>();
+let voAudio: HTMLAudioElement | null = null;
+function voKey(text: string): string {
+  const s = text.replace(/\s+/g, " ").trim();
+  let h = 0;
+  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+  return "f" + h.toString(36);
+}
+fetch("vo/vo-manifest.json")
+  .then((r) => (r.ok ? r.json() : []))
+  .then((keys: string[]) => { for (const k of keys) voKeys.add(k); })
+  .catch(() => { /* no clips shipped — TTS-only, fine */ });
+
 function stopSpeaking() {
   if (speechSupported) {
     window.speechSynthesis.cancel();
   }
+  if (voAudio) { voAudio.pause(); voAudio = null; }
   speakFactButton.classList.remove("is-speaking");
 }
 
-function toggleSpeaking() {
-  if (!speechSupported || !currentSpeechText) {
-    return;
-  }
+function speakWithBrowserVoice() {
+  if (!speechSupported) return;
+  const utterance = new SpeechSynthesisUtterance(currentSpeechText);
+  utterance.rate = 0.92;
+  utterance.onend = () => speakFactButton.classList.remove("is-speaking");
+  utterance.onerror = () => speakFactButton.classList.remove("is-speaking");
+  window.speechSynthesis.speak(utterance);
+}
 
-  if (window.speechSynthesis.speaking) {
+function toggleSpeaking() {
+  if (!currentSpeechText) return;
+
+  // Already reading (either a clip or the browser voice)? This tap stops it.
+  if ((voAudio && !voAudio.paused) || (speechSupported && window.speechSynthesis.speaking)) {
     stopSpeaking();
     // Explicit "stop reading to me" gesture — persist it. (Automatic stops from
     // stopSpeaking()'s other call site, a level change, are bookkeeping, not a
@@ -2255,13 +2282,20 @@ function toggleSpeaking() {
     ctx.settings.set("readAloud", false);
     return;
   }
+  if (!speechSupported && voKeys.size === 0) return;
 
-  const utterance = new SpeechSynthesisUtterance(currentSpeechText);
-  utterance.rate = 0.92;
-  utterance.onend = () => speakFactButton.classList.remove("is-speaking");
-  utterance.onerror = () => speakFactButton.classList.remove("is-speaking");
   speakFactButton.classList.add("is-speaking");
-  window.speechSynthesis.speak(utterance);
+  const key = voKey(currentSpeechText);
+  if (voKeys.has(key)) {
+    // Real recorded clip for this fact — play it, fall back to the browser voice
+    // if the audio can't load for any reason (offline, missing file, decode error).
+    voAudio = new Audio(`vo/${key}.wav`);
+    voAudio.onended = () => { voAudio = null; speakFactButton.classList.remove("is-speaking"); };
+    voAudio.onerror = () => { voAudio = null; speakWithBrowserVoice(); };
+    voAudio.play().catch(() => { voAudio = null; speakWithBrowserVoice(); });
+  } else {
+    speakWithBrowserVoice();
+  }
   // Explicit "read this to me" gesture — persist it (ctx.settings 'readAloud',
   // engine default true). Nothing reads this back to auto-narrate on load today
   // (SpeechSynthesis without a fresh user gesture is unreliable on iPad Safari
@@ -2269,11 +2303,9 @@ function toggleSpeaking() {
   ctx.settings.set("readAloud", true);
 }
 
-if (speechSupported) {
-  speakFactButton.addEventListener("click", toggleSpeaking);
-} else {
-  speakFactButton.classList.add("is-unsupported");
-}
+// Attach regardless of SpeechSynthesis support — recorded clips work even where
+// the browser voice doesn't. toggleSpeaking() no-ops if neither is available.
+speakFactButton.addEventListener("click", toggleSpeaking);
 
 continentSelect.addEventListener("change", selectContinentFromControls);
 levelSelect.addEventListener("change", selectLevelFromControls);
