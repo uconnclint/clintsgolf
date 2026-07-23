@@ -1,0 +1,32 @@
+# .assetsignore — Cloudflare Workers static-assets ignore list (gitignore-style syntax).
+#
+# Lives in Vite's public/ — NOT the repo root — on purpose. wrangler.toml's [assets]
+# directory is "./dist" (a build output, not the repo root), and Wrangler reads
+# .assetsignore from the root of THAT directory, i.e. dist/.assetsignore (confirmed:
+# developers.cloudflare.com/workers/static-assets docs — "the .assetsignore file would
+# be placed at ./public/.assetsignore" for a directory = "./public/" example, same
+# pattern here for "./dist"). `vite build` wipes and regenerates dist/ every run, so a
+# file placed there directly would never survive a rebuild; public/ is the one location
+# Vite copies verbatim into dist/ on every build, which is what makes a version-controlled
+# copy of this file actually reach Wrangler. (The previous copy of this file sat at the
+# repo root, next to wrangler.toml — harmless, but never actually read, since Wrangler
+# was always looking inside dist/.)
+#
+# Reconciled against clint-engine/templates/assetsignore (the portfolio's canonical
+# list) — kept as-is for consistency across games even though several lines are no-ops
+# here (this game has no voice/tools/docs/art/img/ under public/ to match).
+
+**/.wrangler
+**/node_modules
+**/.git
+**/.DS_Store
+**/.env
+.claude
+*.zip
+*.md
+wrangler.toml
+.assetsignore
+voice
+tools/
+docs/
+art/img/*.png

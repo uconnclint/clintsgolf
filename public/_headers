@@ -1,0 +1,54 @@
+# _headers — Cloudflare response headers (Workers static assets reads this file from the
+# root of the [assets] directory). Lives in Vite's public/ — NOT the repo root — for the
+# same reason as .assetsignore next to it: wrangler.toml's [assets] directory is "./dist",
+# a build output that `vite build` wipes and regenerates every run, and public/ is the one
+# place Vite copies verbatim into dist/ on every build. (There was no _headers file at all
+# before this — clintsgolf was relying entirely on Cloudflare's platform defaults.)
+#
+# Adapted from clint-engine/templates/_headers for this game's actual dist/ output, which
+# looks nothing like the template's source-tree assumption (no /src/*, /engine/core/*, etc.
+# ever appear in dist/ — Vite bundles everything under src/ into /assets/* instead, hashed).
+#
+# IMPORTANT — every rule below is checked against every other rule for zero overlap.
+# Cloudflare does NOT let the most specific rule win: ALL rules matching a URL contribute
+# their headers, and a header repeated across matching rules gets comma-joined (confirmed:
+# developers.cloudflare.com/workers/static-assets/headers/). clint-engine's CHANGELOG 0.1.1
+# documents exactly this failure mode — a blanket /*.js rule that crossed (Cloudflare's `*`
+# crosses path segments) into /engine/phaser/vendor/*'s immutable rule and corrupted its
+# Cache-Control. Extension-based rules were chosen over per-directory ones here specifically
+# because they cover new art dropped into public/'s existing folders with zero maintenance,
+# and — verified below — no two rules' match sets intersect for this game's actual file set.
+
+# Vite's hashed JS/CSS bundle (content-addressed filenames) — safe to cache forever.
+# Only .js/.css ever land here, so this never overlaps the rules below. NOTE: this stops
+# being true the moment any src/ file imports an image as a JS module (`import x from
+# "./foo.png"`) — Vite would hash that into /assets/ too, colliding with /*.png. Nothing
+# in src/ does that today (every image is loaded by plain string URL into public/); re-check
+# this file if that ever changes.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Entry point — always revalidate so a redeploy is visible on the next load. (No separate
+# /index.html rule: /*.html already matches it, and two identical rules still comma-join.)
+/
+  Cache-Control: public, max-age=0, must-revalidate
+
+/*.html
+  Cache-Control: public, max-age=0, must-revalidate
+
+# Everything else ships from public/ verbatim (root icons/manifest + landmark-sprites/,
+# place-images/, place-photos/): same filename forever, so — unlike /assets/* — content
+# CAN change without the URL changing (art gets replaced in place). One rule per extension
+# covers all of it without a separate rule per directory; extensions are mutually exclusive
+# so these three never overlap each other either.
+/*.png
+  Cache-Control: public, max-age=0, must-revalidate
+
+/*.svg
+  Cache-Control: public, max-age=0, must-revalidate
+
+/*.jpg
+  Cache-Control: public, max-age=0, must-revalidate
+
+/manifest.webmanifest
+  Cache-Control: public, max-age=0, must-revalidate
