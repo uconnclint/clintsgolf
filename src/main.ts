@@ -9,6 +9,7 @@ import {
   createWorldLevels,
   levelIndexFor,
 } from "./levels";
+import { createGameContext } from "../engine/core/context.js";
 
 const WORLD_LEVELS = createWorldLevels();
 const VIEW_HEIGHT = 540;
@@ -128,7 +129,18 @@ function clampLevelIndex(index: number) {
 // created lazily inside a user-gesture call chain so iPad Safari allows it.
 let audioContext: AudioContext | undefined;
 
+// Shared engine context (clint-engine docs/CONTRACTS.md). This migration round only
+// wires up ctx.settings (mute + read-aloud persistence, near the HUD controls below) —
+// ctx.save/audio/speech stay unused: the legacy clints-geography-golf:* progress keys
+// are NOT part of this migration and must keep living untouched in their own local
+// storage (no legacySaveKeys passed, so ctx.save never sees or adopts them).
+const ctx = createGameContext({ gameId: "clintsgolf" });
+
 function playTone(startFreq: number, endFreq: number, durationMs: number, type: OscillatorType, volume: number, delayMs = 0) {
+  if (ctx.settings.get("muted")) {
+    return;
+  }
+
   try {
     audioContext ??= new AudioContext();
     if (audioContext.state === "suspended") {
@@ -2196,6 +2208,29 @@ function startGame() {
   startButton.blur();
   evaluateAchievements();
 }
+
+// Mute toggle (clint-engine ctx.settings) — fresh players start muted (engine's
+// built-in `muted: true` default; Q11), a tap flips it and the choice persists on
+// this device. playTone() (source of every sfx.* call) checks ctx.settings directly,
+// so this button and the engine settings blob are the only source of truth — no
+// separate local mirror to drift out of sync.
+const muteButton = getElement<HTMLButtonElement>("mute-button");
+
+function syncMuteButton() {
+  const muted = !!ctx.settings.get("muted");
+  muteButton.textContent = muted ? "🔇" : "🔊";
+  muteButton.setAttribute("aria-pressed", String(!muted));
+}
+
+muteButton.addEventListener("click", () => {
+  ctx.settings.set("muted", !ctx.settings.get("muted"));
+});
+ctx.settings.onChange((key: string) => {
+  if (key === "muted") {
+    syncMuteButton();
+  }
+});
+syncMuteButton();
 
 const speakFactButton = getElement<HTMLButtonElement>("speak-fact-button");
 const speechSupported = "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
