@@ -2249,6 +2249,10 @@ function toggleSpeaking() {
 
   if (window.speechSynthesis.speaking) {
     stopSpeaking();
+    // Explicit "stop reading to me" gesture — persist it. (Automatic stops from
+    // stopSpeaking()'s other call site, a level change, are bookkeeping, not a
+    // preference change, so they deliberately do NOT touch ctx.settings.)
+    ctx.settings.set("readAloud", false);
     return;
   }
 
@@ -2258,6 +2262,11 @@ function toggleSpeaking() {
   utterance.onerror = () => speakFactButton.classList.remove("is-speaking");
   speakFactButton.classList.add("is-speaking");
   window.speechSynthesis.speak(utterance);
+  // Explicit "read this to me" gesture — persist it (ctx.settings 'readAloud',
+  // engine default true). Nothing reads this back to auto-narrate on load today
+  // (SpeechSynthesis without a fresh user gesture is unreliable on iPad Safari
+  // anyway) — this just stops the preference resetting to "unknown" every session.
+  ctx.settings.set("readAloud", true);
 }
 
 if (speechSupported) {
