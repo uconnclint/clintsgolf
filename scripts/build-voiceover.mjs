@@ -17,20 +17,31 @@ function voKey(text) {
   return 'f' + h.toString(36);
 }
 
-// every `fact: "..."` (handles escaped quotes), the only read-aloud corpus in levels.ts
+// The read-aloud corpus is every sentence-shaped string in levels.ts: the
+// `fact:` fields AND the country-keyed bonus-fact arrays (e.g. `Egypt: ["The
+// Pyramids of Giza…", …]`) that level.facts joins at runtime — found missing
+// in the first playtest (the completed-hole card spoke bonus facts via TTS).
+// Heuristic: any double-quoted string that starts with a capital, ends with
+// sentence punctuation, and is ≥20 chars. Over-capturing a stray sentence
+// costs a few KB of unused audio; under-capturing costs a robotic voice.
 const facts = new Map(); // key -> text
-const re = /\bfact:\s*"((?:[^"\\]|\\.)*)"/g;
+const re = /"((?:[^"\\]|\\.)*)"/g;
 let m;
 while ((m = re.exec(src)) !== null) {
   const text = m[1].replace(/\\"/g, '"').replace(/\\\\/g, '\\').replace(/\s+/g, ' ').trim();
-  if (text.length >= 6) facts.set(voKey(text), text);
+  if (text.length >= 20 && /^[A-Z]/.test(text) && /[.!?]$/.test(text)) {
+    facts.set(voKey(text), text);
+  }
 }
 
 mkdirSync(resolve(ROOT, 'public/vo'), { recursive: true });
-const batch = [...facts].map(([key, text]) => ({
-  text, voice: 'af_heart',
-  output: resolve(ROOT, `public/vo/${key}.wav`),
-}));
+const { existsSync } = await import('node:fs');
+const batch = [...facts]
+  .filter(([key]) => !existsSync(resolve(ROOT, `public/vo/${key}.wav`)))
+  .map(([key, text]) => ({
+    text, voice: 'af_heart',
+    output: resolve(ROOT, `public/vo/${key}.wav`),
+  }));
 writeFileSync(resolve(ROOT, 'scripts/vo-batch.json'), JSON.stringify(batch, null, 2));
 writeFileSync(resolve(ROOT, 'public/vo/vo-manifest.json'), JSON.stringify([...facts.keys()].sort()));
 

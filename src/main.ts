@@ -2025,6 +2025,9 @@ let messageTimer = window.setTimeout(() => undefined, 0);
 let currentLevelIndex = 0;
 let currentFactsKey = "";
 let currentSpeechText = "";
+// The same card text as individual sentences, so each can match its own
+// recorded clip (empty → whole-text TTS, the pre-voiceover behavior).
+let currentSpeechParts: string[] = [];
 let hasStarted = false;
 let achievementToastTimer = window.setTimeout(() => undefined, 0);
 const FALLBACK_PLACE_IMAGE = "./place-images/world-tour.png";
@@ -2254,6 +2257,7 @@ fetch("vo/vo-manifest.json")
   .catch(() => { /* no clips shipped — TTS-only, fine */ });
 
 function stopSpeaking() {
+  speakGeneration++; // abandon any in-flight clip/TTS part sequence
   if (speechSupported) {
     window.speechSynthesis.cancel();
   }
@@ -2261,13 +2265,45 @@ function stopSpeaking() {
   speakFactButton.classList.remove("is-speaking");
 }
 
-function speakWithBrowserVoice() {
-  if (!speechSupported) return;
-  const utterance = new SpeechSynthesisUtterance(currentSpeechText);
+// Generation token: bumping it silently abandons any in-flight part sequence
+// (Scoop Troop's cancel-token model — kids tap the button mid-read constantly).
+let speakGeneration = 0;
+
+function speakTextViaTts(text: string, onDone: () => void) {
+  if (!speechSupported) { onDone(); return; }
+  const utterance = new SpeechSynthesisUtterance(text);
   utterance.rate = 0.92;
-  utterance.onend = () => speakFactButton.classList.remove("is-speaking");
-  utterance.onerror = () => speakFactButton.classList.remove("is-speaking");
+  utterance.onend = onDone;
+  utterance.onerror = onDone;
   window.speechSynthesis.speak(utterance);
+}
+
+// Speak a list of sentences in order: a recorded clip when one exists for that
+// exact sentence, the browser voice for any that don't (first playtest found
+// the completed-hole card joins several facts into one string — keying the
+// whole block matched nothing and everything fell back to TTS).
+function speakParts(parts: string[]) {
+  const generation = ++speakGeneration;
+  let index = 0;
+  const next = () => {
+    if (generation !== speakGeneration) return; // stopped or restarted
+    if (index >= parts.length) {
+      voAudio = null;
+      speakFactButton.classList.remove("is-speaking");
+      return;
+    }
+    const part = parts[index++];
+    const key = voKey(part);
+    if (voKeys.has(key)) {
+      voAudio = new Audio(`vo/${key}.wav`);
+      voAudio.onended = next;
+      voAudio.onerror = () => { voAudio = null; speakTextViaTts(part, next); };
+      voAudio.play().catch(() => { voAudio = null; speakTextViaTts(part, next); });
+    } else {
+      speakTextViaTts(part, next);
+    }
+  };
+  next();
 }
 
 function toggleSpeaking() {
@@ -2285,17 +2321,10 @@ function toggleSpeaking() {
   if (!speechSupported && voKeys.size === 0) return;
 
   speakFactButton.classList.add("is-speaking");
-  const key = voKey(currentSpeechText);
-  if (voKeys.has(key)) {
-    // Real recorded clip for this fact — play it, fall back to the browser voice
-    // if the audio can't load for any reason (offline, missing file, decode error).
-    voAudio = new Audio(`vo/${key}.wav`);
-    voAudio.onended = () => { voAudio = null; speakFactButton.classList.remove("is-speaking"); };
-    voAudio.onerror = () => { voAudio = null; speakWithBrowserVoice(); };
-    voAudio.play().catch(() => { voAudio = null; speakWithBrowserVoice(); });
-  } else {
-    speakWithBrowserVoice();
-  }
+  // Split the card text into its sentences so each can match its own clip;
+  // the joined-block key never matches (it's a composite, not a corpus line).
+  const parts = currentSpeechParts.length > 0 ? currentSpeechParts : [currentSpeechText];
+  speakParts(parts);
   // Explicit "read this to me" gesture — persist it (ctx.settings 'readAloud',
   // engine default true). Nothing reads this back to auto-narrate on load today
   // (SpeechSynthesis without a fresh user gesture is unreliable on iPad Safari
@@ -2372,6 +2401,10 @@ game.events.on("hud:update", (state: HudState) => {
   }
   currentLevelIndex = state.level.globalIndex;
   currentSpeechText = `${state.level.landmark}. ${state.level.country}. ${state.level.facts.join(" ")}`;
+  // Clip playback reads the facts only — the card already shows the landmark
+  // and country in large type, and skipping them avoids a jarring robotic-TTS
+  // header before the recorded sentences.
+  currentSpeechParts = state.level.facts.slice();
   holeLabel.textContent = `${state.level.holeInContinent}`;
   parLabel.textContent = `${state.level.par}`;
   shotsLabel.textContent = `${state.strokes}`;
