@@ -3,3 +3,20 @@ node_modules/
 dist/
 .wrangler/
 scripts/vo-batch.json
+reference/captures/
+
+# Third-party reference art — NEVER COMMIT.
+# reference/andys-golf/ holds Tingly Games' / CoolGames' copyrighted production
+# art, extracted from their shipping bundle, plus frames from third-party video
+# captures. It was downloaded for style study and comparison only. This repo is
+# PUBLIC; committing these would republish another company's artwork. The written
+# analysis (ART_BRIEF.md) is our own and is kept.
+reference/andys-golf/*.png
+reference/andys-golf/*.jpg
+
+# Blind-review comparison sets. These contain SHUFFLED, RENAMED COPIES of the
+# third-party art above (verified byte-identical by SHA-256), so excluding only
+# reference/andys-golf/ is not sufficient — the rename defeats it. The KEY .tsv
+# files are kept: they are plain text and document the review method.
+reference/review-round1/
+reference/review-round2/

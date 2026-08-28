@@ -1,0 +1,941 @@
+/*
+ * hud.css — the Three.js remaster's HUD and curriculum surface.
+ *
+ * DESIGN DIRECTION (AGENT_BRIEF + andys-golf/ART_BRIEF.md §1.5)
+ * The reference's UI is a deliberate SECOND REGISTER against its flat world:
+ * opaque panels, a heavy coloured frame, hard keylines, a real drop shadow. We
+ * keep that idea and drop the 2010s candy gloss, because our world is genuinely
+ * lit and would fight it.
+ *
+ * The one rule everything else follows from: THIS MUST BE READABLE ON A
+ * CLASSROOM CHROMEBOOK IN BRIGHT LIGHT. So:
+ *   - every panel is 100% OPAQUE. No translucency, no backdrop-filter, no
+ *     frosted glass over the scene. Glass is the obvious move and it fails the
+ *     moment the sun is behind the child's shoulder — and it fails hardest over
+ *     a busy 3D scene, where the backdrop behind any given letter changes as
+ *     the camera moves.
+ *   - text is near-black ink on white (>= 12:1 contrast), never grey on grey.
+ *   - numerals a six-year-old reads at a glance are 26-30px and weight 900.
+ *   - touch targets are >= 44px, per WCAG 2.5.5 and per actual small fingers.
+ *
+ * Layout is three zones, as the reference does it: score at the left, the
+ * continent scorecard in the middle, navigation at the right, all inside one
+ * solid band that never floats over the play line.
+ */
+
+#golf-ui {
+  --ink: #10202f;
+  --ink-soft: #4d6072;
+  --paper: #ffffff;
+  --shell: #eef4fa;
+  --frame: #1f8f36;
+  --frame-dark: #12692a;
+  --frame-light: #6ec93f;
+  --tab: #cfe2ff;
+  --tab-line: #9dbdec;
+  --tab-ink: #133d75;
+  --gold: #f4b63d;
+  --gold-dark: #8a5f00;
+  --red: #c4351f;
+  --blue: #4a9df0;
+  --blue-dark: #2270bd;
+  --lift: 0 10px 22px rgba(8, 22, 34, 0.34);
+  /* Tall enough that all THREE facts fit without scrolling at 800px and at
+     768px tall — the third fact is curriculum, not overflow. */
+  --fact-height: clamp(176px, 27vh, 248px);
+
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  color: var(--ink);
+  font-family: "Segoe UI", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  /* The layer as a whole must never eat a drag meant for the ball. Individual
+     panels opt back in below. */
+  pointer-events: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Belt and braces with three.html's own `body.capture-clean .hud-layer` rule:
+   a pure-render capture for the review harness must contain zero DOM chrome. */
+body.capture-clean #golf-ui {
+  display: none !important;
+}
+
+#golf-ui * {
+  box-sizing: border-box;
+}
+
+#golf-ui button,
+#golf-ui select {
+  font: inherit;
+  color: inherit;
+  /* Kills the 300ms double-tap-to-zoom delay on iPads and touch Chromebooks. */
+  touch-action: manipulation;
+}
+
+#golf-ui :focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+
+#golf-ui .visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+  padding: 0;
+}
+
+/* ========================================================================== */
+/* 1. The top band                                                            */
+/* ========================================================================== */
+
+.hud-strip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  /* Opaque. Deliberately not rgba(): see the header note. */
+  background: linear-gradient(#ffffff 0%, #ffffff 62%, var(--shell) 100%);
+  border-bottom: 5px solid var(--frame);
+  box-shadow: var(--lift);
+  padding: 8px 12px;
+  pointer-events: auto;
+}
+
+.hud-scores {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+
+.score-tile,
+.par-tab {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 1px;
+  min-width: 66px;
+  height: 56px;
+  border-radius: 10px;
+  padding: 0 8px;
+}
+
+.score-tile {
+  border: 2px solid #d3dfea;
+  background: var(--paper);
+}
+
+.score-tile--shots {
+  border-color: var(--frame);
+  background: #f1fbf0;
+}
+
+.par-tab {
+  border: 2px solid var(--tab-line);
+  background: var(--tab);
+  color: var(--tab-ink);
+}
+
+.score-tile span,
+.par-tab span,
+.level-strip label,
+.power-card span,
+.scorecard-title {
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.09em;
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.par-tab span {
+  color: var(--tab-ink);
+  opacity: 0.85;
+}
+
+.score-tile strong,
+.par-tab strong {
+  font-size: 28px;
+  font-weight: 900;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+}
+
+.par-tab strong {
+  font-size: 24px;
+}
+
+/* --------------------------- continent scorecard -------------------------- */
+/* The reference's 9x2 completed-holes grid, resized to our 20-hole continents.
+   It is the single clearest "how am I doing" read in the whole HUD, and it is
+   the only place best scores are visible at a glance. */
+
+.scorecard {
+  display: grid;
+  gap: 4px;
+  align-content: center;
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.scorecard-title {
+  color: var(--tab-ink);
+}
+
+.scorecard-grid {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  grid-auto-rows: 19px;
+  gap: 2px;
+  border: 2px solid var(--tab-line);
+  border-radius: 7px;
+  background: var(--paper);
+  padding: 2px;
+}
+
+.scorecard-cell {
+  display: grid;
+  place-items: center;
+  min-width: 20px;
+  border-radius: 3px;
+  background: #f2f7ff;
+  color: #6d829a;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.scorecard-cell.is-done {
+  background: var(--tab-ink);
+  color: #ffffff;
+}
+
+.scorecard-cell.is-current {
+  background: var(--gold);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 2px var(--gold-dark);
+}
+
+.scorecard-cell.is-locked {
+  background: #e7ecf2;
+  color: #aab6c4;
+}
+
+/* -------------------------------- controls -------------------------------- */
+
+.hud-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  flex: 0 0 auto;
+}
+
+.level-strip {
+  display: grid;
+  grid-template-columns: auto minmax(96px, 1fr);
+  align-items: center;
+  gap: 7px;
+  height: 56px;
+  border: 2px solid #d3dfea;
+  border-radius: 10px;
+  background: var(--paper);
+  padding: 0 10px;
+}
+
+.level-strip--compact {
+  grid-template-columns: auto minmax(58px, 1fr);
+}
+
+#golf-ui select {
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  border: 2px solid #c3d2e2;
+  border-radius: 8px;
+  background: var(--paper);
+  padding: 6px 8px;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+#golf-ui select:disabled,
+#golf-ui button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.hud-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.hud-actions button {
+  width: 52px;
+  height: 56px;
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  border-radius: 12px;
+  color: #ffffff;
+  font-size: 26px;
+  font-weight: 900;
+  line-height: 1;
+  cursor: pointer;
+  /* The reference's one-hard-specular-sweep button. Baked, not animated —
+     it has to survive being looked at, not perform. */
+  background-image: linear-gradient(rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 52%),
+    linear-gradient(var(--btn-top), var(--btn-bottom));
+  box-shadow: 0 3px 0 var(--btn-shade), 0 6px 12px rgba(8, 22, 34, 0.3);
+}
+
+#prev-button,
+#next-button {
+  --btn-top: #6fb6f5;
+  --btn-bottom: var(--blue);
+  --btn-shade: var(--blue-dark);
+}
+
+#restart-button {
+  --btn-top: #58c93f;
+  --btn-bottom: var(--frame);
+  --btn-shade: var(--frame-dark);
+}
+
+#mute-button {
+  --btn-top: #ffffff;
+  --btn-bottom: #dde7f1;
+  --btn-shade: #a9bacb;
+  color: var(--ink);
+  font-size: 22px;
+}
+
+.hud-actions button:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+
+.hud-actions button:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--btn-shade), 0 3px 8px rgba(8, 22, 34, 0.3);
+}
+
+.achievements-button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 56px;
+  min-width: 84px;
+  border: 2px solid var(--gold-dark);
+  border-radius: 12px;
+  background-image: linear-gradient(rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0) 52%),
+    linear-gradient(#ffd579, var(--gold));
+  box-shadow: 0 3px 0 #a97b12, 0 6px 12px rgba(8, 22, 34, 0.3);
+  color: var(--ink);
+  padding: 0 12px;
+  cursor: pointer;
+}
+
+.achievements-button span {
+  font-size: 20px;
+  line-height: 1;
+}
+
+.achievements-button strong {
+  font-size: 15px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ========================================================================== */
+/* 2. The fact card — the curriculum surface, and the reason this exists       */
+/* ========================================================================== */
+
+.fact-card {
+  position: absolute;
+  left: 208px;
+  right: 12px;
+  bottom: 12px;
+  display: grid;
+  grid-template-columns: minmax(150px, 25%) minmax(0, 1fr);
+  gap: 14px;
+  height: var(--fact-height);
+  overflow: hidden;
+  border: 4px solid var(--frame);
+  border-radius: 16px;
+  background: var(--paper);
+  box-shadow: var(--lift);
+  padding: 12px;
+  /* Click-through so a shot dragged low on the screen still reaches the ball;
+     only the speaker button opts back in. Same trade the 2D game makes. */
+  pointer-events: none;
+}
+
+.place-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  border: 2px solid #d3dfea;
+  border-radius: 10px;
+  object-fit: cover;
+  object-position: center;
+  background: linear-gradient(135deg, #7ec8ff, #ffe0a1 48%, #5aaa41);
+}
+
+.place-image.is-landmark-fallback {
+  object-fit: contain;
+  background: #eef4fa;
+  padding: 8px;
+}
+
+.fact-content {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  gap: 5px;
+  min-width: 0;
+  min-height: 0;
+}
+
+.fact-kicker {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.continent-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  border: 2px solid var(--frame);
+  border-radius: 999px;
+  background: #eafaea;
+  color: var(--frame-dark);
+  padding: 0 11px;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.fact-score {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.star-row {
+  color: var(--gold);
+  font-size: 17px;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  text-shadow: 0 1px 0 rgba(16, 32, 47, 0.35);
+}
+
+.best-label {
+  overflow: hidden;
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.fact-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.fact-heading-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+#landmark-label {
+  overflow: hidden;
+  font-size: clamp(19px, 1.8vw, 26px);
+  font-weight: 900;
+  line-height: 1.05;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-transform: capitalize;
+}
+
+#country-label {
+  color: var(--red);
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+#environment-label {
+  overflow: hidden;
+  color: var(--ink-soft);
+  font-size: 12.5px;
+  font-weight: 800;
+  line-height: 1.1;
+  text-overflow: ellipsis;
+  text-transform: capitalize;
+  white-space: nowrap;
+}
+
+.speak-fact-button {
+  flex: 0 0 auto;
+  width: 52px;
+  height: 52px;
+  border: 3px solid var(--frame-dark);
+  border-radius: 50%;
+  background-image: linear-gradient(rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0) 52%),
+    linear-gradient(#58c93f, var(--frame));
+  box-shadow: 0 3px 0 var(--frame-dark), 0 6px 12px rgba(8, 22, 34, 0.28);
+  color: #ffffff;
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+  /* The card is click-through; the one control inside it is not. */
+  pointer-events: auto;
+}
+
+.speak-fact-button.is-speaking {
+  background-image: linear-gradient(rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0) 52%),
+    linear-gradient(#ffd579, var(--gold));
+  border-color: var(--gold-dark);
+  box-shadow: 0 3px 0 var(--gold-dark), 0 6px 12px rgba(8, 22, 34, 0.28);
+  color: var(--ink);
+}
+
+.speak-fact-button.is-unsupported {
+  display: none;
+}
+
+.fact-list {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  min-height: 0;
+  margin: 0;
+  overflow: auto;
+  padding: 0 6px 0 20px;
+  color: #23384b;
+  font-size: clamp(13px, 1.05vw, 15.5px);
+  font-weight: 650;
+  line-height: 1.3;
+}
+
+.fact-list li::marker {
+  color: var(--frame);
+  font-size: 1.15em;
+}
+
+/* ========================================================================== */
+/* 3. Power meter                                                             */
+/* ========================================================================== */
+
+.power-card {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  width: 184px;
+  border: 4px solid var(--frame);
+  border-radius: 16px;
+  background: var(--paper);
+  box-shadow: var(--lift);
+  padding: 10px 12px;
+}
+
+.power-bar {
+  width: 100%;
+  height: 16px;
+  margin-top: 7px;
+  overflow: hidden;
+  border: 2px solid #c3d2e2;
+  border-radius: 999px;
+  background: #eef4fa;
+}
+
+.power-bar i {
+  display: block;
+  width: 0%;
+  height: 100%;
+  background: linear-gradient(90deg, var(--frame), var(--gold) 62%, var(--red));
+}
+
+/* ========================================================================== */
+/* 4. Transient surfaces                                                      */
+/* ========================================================================== */
+
+.message-card {
+  position: absolute;
+  top: 88px;
+  left: 50%;
+  z-index: 3;
+  display: grid;
+  gap: 4px;
+  width: max-content;
+  max-width: min(560px, calc(100% - 24px));
+  transform: translateX(-50%);
+  border: 4px solid var(--frame);
+  border-radius: 16px;
+  background: var(--paper);
+  box-shadow: var(--lift);
+  padding: 12px 18px;
+  text-align: center;
+  transition: opacity 140ms ease, transform 140ms ease;
+}
+
+.message-card strong {
+  font-size: 21px;
+  font-weight: 900;
+  line-height: 1.1;
+}
+
+.message-card span {
+  color: #23384b;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.32;
+}
+
+.message-card.is-hidden {
+  opacity: 0;
+  transform: translate(-50%, -10px);
+  pointer-events: none;
+}
+
+.badge-icon {
+  --badge-col: 0;
+  --badge-row: 0;
+  display: block;
+  flex: 0 0 auto;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  /* Set from script (see index.ts) so no bundler has to resolve a public/ URL. */
+  background-image: var(--badge-sheet);
+  background-position: calc(var(--badge-col) * -58px) calc(var(--badge-row) * -58px);
+  background-size: 348px 232px;
+  background-color: #eef4fa;
+  box-shadow: inset 0 0 0 2px #ffffff, 0 4px 10px rgba(8, 22, 34, 0.24);
+}
+
+.achievement-toast {
+  position: absolute;
+  top: 88px;
+  right: 12px;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: min(360px, calc(100% - 24px));
+  border: 4px solid var(--gold);
+  border-radius: 16px;
+  background: var(--paper);
+  box-shadow: var(--lift);
+  padding: 10px;
+  transition: opacity 160ms ease, transform 160ms ease;
+}
+
+.achievement-toast strong {
+  display: block;
+  font-size: 16px;
+  font-weight: 900;
+}
+
+.achievement-toast p {
+  margin: 3px 0 0;
+  color: var(--ink-soft);
+  font-size: 13px;
+  font-weight: 750;
+  line-height: 1.25;
+}
+
+.achievement-toast.is-hidden {
+  opacity: 0;
+  transform: translateY(-10px);
+  pointer-events: none;
+}
+
+/* ========================================================================== */
+/* 5. Badge collection dialog                                                 */
+/* ========================================================================== */
+
+.achievements-panel {
+  position: absolute;
+  inset: 84px 12px 12px auto;
+  z-index: 6;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  width: min(560px, calc(100% - 24px));
+  overflow: hidden;
+  border: 4px solid var(--frame);
+  border-radius: 16px;
+  background: var(--paper);
+  box-shadow: var(--lift);
+  pointer-events: auto;
+  /* `visibility` is deliberately NOT transitioned here. `togglePanel()` moves
+     focus to the close button synchronously after removing `.is-hidden`, and
+     focus() on an element whose computed visibility is still `hidden` is a
+     silent no-op — the dialog would open with focus stranded on <body>, which
+     is exactly the keyboard regression this HUD is not allowed to ship. Opening
+     therefore flips visibility instantly; only the CLOSE direction delays it
+     (below) so the fade-out is still visible. */
+  transition: opacity 160ms ease, transform 160ms ease;
+}
+
+.achievements-panel.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-10px);
+  pointer-events: none;
+  transition: opacity 160ms ease, transform 160ms ease, visibility 0s linear 160ms;
+}
+
+.achievements-panel header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 2px solid #d3dfea;
+  background: var(--shell);
+  padding: 12px 14px;
+}
+
+.achievements-panel header span {
+  color: var(--red);
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.achievements-panel header strong {
+  display: block;
+  font-size: 19px;
+  font-weight: 900;
+}
+
+.achievements-panel header button {
+  width: 44px;
+  height: 44px;
+  border: 2px solid #c3d2e2;
+  border-radius: 10px;
+  background: var(--paper);
+  font-size: 26px;
+  font-weight: 900;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.achievements-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  overflow: auto;
+  padding: 10px;
+}
+
+.achievement-item {
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  min-height: 78px;
+  border: 2px solid #d3dfea;
+  border-radius: 12px;
+  background: var(--paper);
+  padding: 9px;
+}
+
+.achievement-item.is-locked {
+  background: var(--shell);
+  color: var(--ink-soft);
+}
+
+.achievement-item.is-locked .badge-icon {
+  filter: grayscale(1);
+  opacity: 0.45;
+}
+
+.achievement-item strong {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 900;
+  line-height: 1.15;
+}
+
+.achievement-item p {
+  margin: 4px 0 0;
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.achievements-panel footer {
+  border-top: 2px solid #d3dfea;
+  background: var(--shell);
+  padding: 9px 12px;
+  text-align: center;
+}
+
+/* Small on purpose: a grown-up will look for it; a child tapping badges won't
+   land on it by accident. */
+.teacher-guide-link {
+  color: var(--tab-ink);
+  font-size: 12px;
+  font-weight: 800;
+  text-decoration: underline;
+}
+
+/* ========================================================================== */
+/* 6. Responsive — tablets and small Chromebooks                              */
+/* ========================================================================== */
+
+/* ~1180px and down: the labels beside the selects are the first thing to go.
+   They become visually-hidden rather than display:none so the <label for=…>
+   association — and therefore the screen-reader name — survives intact. */
+@media (max-width: 1180px) {
+  .level-strip label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+
+  .level-strip {
+    grid-template-columns: minmax(90px, 1fr);
+    padding: 0 8px;
+  }
+
+  .level-strip--compact {
+    grid-template-columns: minmax(56px, 1fr);
+  }
+
+  .scorecard-grid {
+    grid-auto-rows: 17px;
+  }
+
+  .scorecard-cell {
+    min-width: 17px;
+    font-size: 10px;
+  }
+
+  .fact-card {
+    left: 176px;
+  }
+
+  .power-card {
+    width: 154px;
+  }
+}
+
+/* ~1024px and down (the classroom tablet case): drop the scorecard grid — the
+   hole/par/shots numbers and the fact card are what actually have to survive. */
+@media (max-width: 1024px) {
+  .scorecard {
+    display: none;
+  }
+
+  .score-tile,
+  .par-tab,
+  .level-strip,
+  .hud-actions button,
+  .achievements-button {
+    height: 50px;
+  }
+
+  .score-tile strong,
+  .par-tab strong {
+    font-size: 24px;
+  }
+}
+
+/* Phones / very small split-view: stack the band into two rows and let the fact
+   card use the full width. */
+@media (max-width: 860px) {
+  #golf-ui {
+    --fact-height: clamp(132px, 26vh, 190px);
+  }
+
+  .hud-strip {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .hud-nav {
+    width: 100%;
+    margin-left: 0;
+    justify-content: space-between;
+  }
+
+  .level-strip {
+    flex: 1 1 auto;
+  }
+
+  .hud-actions button {
+    width: 46px;
+  }
+
+  .fact-card {
+    left: 12px;
+    grid-template-columns: minmax(110px, 30%) minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .power-card {
+    left: 12px;
+    bottom: calc(var(--fact-height) + 22px);
+    width: 150px;
+  }
+
+  .message-card,
+  .achievement-toast {
+    top: 132px;
+  }
+
+  .achievements-panel {
+    inset: 132px 12px 12px 12px;
+    width: auto;
+  }
+
+  .achievements-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-height: 660px) {
+  #golf-ui {
+    --fact-height: clamp(120px, 22vh, 160px);
+  }
+
+  .fact-list {
+    gap: 3px;
+    font-size: 12.5px;
+    line-height: 1.2;
+  }
+}
+
+/* Respect the OS preference — the engine's settings contract treats reduced
+   motion as an accessibility promise, not a nicety. */
+@media (prefers-reduced-motion: reduce) {
+  #golf-ui * {
+    transition: none !important;
+  }
+}

@@ -2,17 +2,23 @@
   "name": "clints-geography-golf",
   "version": "0.1.0",
   "private": true,
+  "license": "SEE LICENSE IN LICENSE",
+  "author": "Clint McLeod <clint@mrmsgames.com>",
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
     "audit": "node scripts/audit-levels.mjs",
     "ace-sim": "node scripts/ace-sim.mjs",
     "gen-images": "node scripts/generate-place-images.mjs",
-    "build": "tsc && node scripts/audit-levels.mjs && vite build",
-    "preview": "vite preview --host 0.0.0.0"
+    "build": "tsc && node scripts/audit-levels.mjs && node scripts/verify-physics-port.mjs && vite build",
+    "preview": "vite preview --host 0.0.0.0",
+    "verify:physics": "node scripts/verify-physics-port.mjs",
+    "verify:physics:all": "node scripts/verify-physics-port.mjs --all"
   },
   "dependencies": {
-    "phaser": "^3.90.0"
+    "@types/three": "^0.185.4",
+    "phaser": "^3.90.0",
+    "three": "^0.185.1"
   },
   "devDependencies": {
     "typescript": "^5.8.3",

@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Clint McLeod. All rights reserved.
+// Copyright (c) 2026 Clint McLeod. All rights reserved.
 import Phaser from "phaser";
 import "./style.css";
 import {
@@ -10,6 +12,8 @@ import {
   levelIndexFor,
 } from "./levels";
 import { createGameContext } from "../engine/core/context.js";
+import { installResizeGuards } from "../engine/phaser/scale.js";
+import { celebrate, tryAgain, burst, shake } from "../engine/phaser/juice.js";
 
 const WORLD_LEVELS = createWorldLevels();
 const VIEW_HEIGHT = 540;
@@ -45,6 +49,10 @@ interface HudState {
     body: string;
     hidden?: boolean;
     durationMs?: number;
+    // Set only on the hole-complete message: the hole-out itself happened
+    // inside the same gesture chain as the shot that sank it, so it's safe to
+    // start speech here the way a fresh button tap would.
+    autoRead?: boolean;
   };
 }
 
@@ -170,6 +178,8 @@ const sfx = {
     playTone(880, 880, 220, "sine", 0.12, 140);
   },
   splash: () => playTone(260, 60, 320, "sine", 0.13),
+  // A quick, thin sawtooth sweep reads as a "swish" through thick grass.
+  rough: () => playTone(420, 110, 140, "sawtooth", 0.055),
 };
 
 // Emoji flags render natively on iPads, Chromebooks, and macOS.
@@ -575,6 +585,13 @@ class GeographyGolfScene extends Phaser.Scene {
   private landmarkSpriteX?: number;
   private loadedSpriteKeys: Set<string> = new Set();
   private flagEmojiText?: Phaser.GameObjects.Text;
+  // Stuck-kid coaching: count discrete impacts against the SAME obstacle
+  // (debounced via bonkCooldown so one continuous contact doesn't rack up
+  // dozens of counts) and offer a gentle tip every third bonk.
+  private bonkObstacle?: CourseObstacle;
+  private bonkCount = 0;
+  private bonkCooldown = 0;
+  private lastHazardKind?: Hazard["kind"];
 
   constructor() {
     super("GeographyGolfScene");
@@ -649,6 +666,14 @@ class GeographyGolfScene extends Phaser.Scene {
       this.drawWorld();
       this.refreshCamera();
     });
+    // Belt-and-suspenders defensive layer on top of the "resize" redraw above:
+    // canvas bounds (and therefore pointer->world coordinate mapping) can go
+    // stale after an iPad rotation or split-view change even when no Phaser
+    // "resize" event fires, leaving taps mapped to the wrong y until some
+    // unrelated nudge forces a refresh. installResizeGuards recomputes bounds
+    // on orientationchange/visibilitychange/ResizeObserver and on every
+    // pointerdown, so input stays accurate without the player noticing.
+    installResizeGuards(this.game, { hostId: "game-container" });
 
     this.game.events.on("ui:restart", this.restartLevel, this);
     this.game.events.on("ui:next", () => this.changeLevel(this.levelIndex + 1), this);
@@ -672,6 +697,7 @@ class GeographyGolfScene extends Phaser.Scene {
 
     this.updateCamera(delta);
     this.resetGuard = Math.max(0, this.resetGuard - delta);
+    this.bonkCooldown = Math.max(0, this.bonkCooldown - delta);
     this.drawBall();
     this.updateAimLine();
   }
@@ -691,6 +717,10 @@ class GeographyGolfScene extends Phaser.Scene {
       this.landmarkSprite = undefined;
     }
     this.landmarkSpriteX = undefined;
+    this.bonkObstacle = undefined;
+    this.bonkCount = 0;
+    this.bonkCooldown = 0;
+    this.lastHazardKind = undefined;
     this.resetBall(false, false);
     this.drawBall();
     this.refreshCamera();
@@ -929,6 +959,14 @@ class GeographyGolfScene extends Phaser.Scene {
     const isBunkerLie = hazard?.kind === "sand" || playableObstacle?.kind === "mound";
     const ballBottom = this.ball.y + BALL_RADIUS;
 
+    // A discrete "landed in the rough" swish, not a continuous per-frame
+    // sound: only fires on the transition into rough, mirroring how bonk
+    // tracking debounces obstacle hits.
+    if (hazard?.kind === "rough" && this.lastHazardKind !== "rough") {
+      sfx.rough();
+    }
+    this.lastHazardKind = hazard?.kind;
+
     if (hazard?.kind === "water" && ballBottom >= terrainY - 7 && this.resetGuard <= 0) {
       this.resetGuard = 800;
       this.resetBall(true);
@@ -1028,6 +1066,9 @@ class GeographyGolfScene extends Phaser.Scene {
       this.ball.y += ny * (BALL_RADIUS - distance + 0.5);
 
       const velocityAlongNormal = this.ball.vx * nx + this.ball.vy * ny;
+      if (velocityAlongNormal < -60) {
+        this.registerBonk(obstacle);
+      }
       if (velocityAlongNormal < 0) {
         const bounce = obstacle.kind === "wood" ? 0.32 : obstacle.kind === "ice" ? 0.46 : 0.38;
         this.ball.vx -= (1 + bounce) * velocityAlongNormal * nx;
@@ -1086,6 +1127,9 @@ class GeographyGolfScene extends Phaser.Scene {
     this.ball.y += ny * pushDistance;
 
     const velocityAlongNormal = this.ball.vx * nx + this.ball.vy * ny;
+    if (velocityAlongNormal < -60) {
+      this.registerBonk(obstacle);
+    }
     if (velocityAlongNormal < 0) {
       this.ball.vx -= 1.34 * velocityAlongNormal * nx;
       this.ball.vy -= 1.34 * velocityAlongNormal * ny;
@@ -1099,6 +1143,39 @@ class GeographyGolfScene extends Phaser.Scene {
     const ab = b.clone().subtract(a);
     const t = Phaser.Math.Clamp(point.clone().subtract(a).dot(ab) / Math.max(1, ab.lengthSq()), 0, 1);
     return a.clone().add(ab.scale(t));
+  }
+
+  private registerBonk(obstacle: CourseObstacle) {
+    if (this.bonkCooldown > 0) {
+      return;
+    }
+
+    this.bonkCooldown = 550;
+    // A soft "not quite" ack on every bonk (never a shake or red flash, per
+    // the no-fail philosophy) — coachStuckPlayer below adds the named tip on
+    // top of this every 3rd bonk, but the pulse itself fires every time.
+    tryAgain(this.ballGraphics, { settings: ctx.settings });
+    if (this.bonkObstacle === obstacle) {
+      this.bonkCount += 1;
+    } else {
+      this.bonkObstacle = obstacle;
+      this.bonkCount = 1;
+    }
+
+    if (this.bonkCount % 3 === 0) {
+      this.coachStuckPlayer(obstacle);
+    }
+  }
+
+  // Kids repeatedly bonking the same obstacle get a named, specific tip
+  // instead of silence (clint-engine's feedback.diagnose — the goofy-rocket-lab
+  // "Almost! ... Try changing X." pattern) so struggle never reads as a dead end.
+  private coachStuckPlayer(obstacle: CourseObstacle) {
+    const tip = ctx.feedback.diagnose({
+      observed: `Your ball keeps bumping the ${obstacle.name}`,
+      suggestion: "to a higher, gentler shot so it arcs over",
+    });
+    this.emitHud({ title: "Tip!", body: tip, durationMs: 4200 });
   }
 
   private checkHole() {
@@ -1128,6 +1205,7 @@ class GeographyGolfScene extends Phaser.Scene {
     this.ball.vx = 0;
     this.ball.vy = 0;
     this.drawBall();
+    this.celebrateHoleOut();
     completedLevels.add(this.levelIndex);
     saveCompletedLevels();
     const didUnlockNext = unlockThrough(Math.min(this.levelIndex + 1, WORLD_LEVELS.length - 1));
@@ -1156,7 +1234,26 @@ class GeographyGolfScene extends Phaser.Scene {
       title: `${starText}  ${scoreWord}!`,
       body: `You finished ${this.level.country} in ${this.strokes} shot${this.strokes === 1 ? "" : "s"} (par ${this.level.par}).${recordText}${progressText}${bonusText}`,
       durationMs: bonusFact ? 6500 : undefined,
+      autoRead: true,
     });
+  }
+
+  // Sinking the putt used to be silent motion + a tone, nothing more. drawBall()
+  // hides the ball the moment holeComplete flips true (it "drops in"), so there's
+  // no ball sprite left to pop — celebrate the flag instead when one is showing
+  // (nearly every level has a country flag); fall back to a bare burst+shake at
+  // the cup when it isn't, rather than popping flagGraphics (which draws at
+  // world coordinates from local origin 0,0 — scaling the object would distort
+  // the whole green, not just the flag).
+  private celebrateHoleOut() {
+    if (this.flagEmojiText) {
+      celebrate(this.flagEmojiText, { settings: ctx.settings });
+      return;
+    }
+
+    const groundY = sampleTerrain(this.level.terrain, this.level.holeX);
+    burst(this, this.level.holeX, groundY - 40, "celebrate", { settings: ctx.settings });
+    shake(this, "small", { settings: ctx.settings });
   }
 
   private isBallStill() {
@@ -1491,7 +1588,53 @@ class GeographyGolfScene extends Phaser.Scene {
       graphics.strokeLineShape(new Phaser.Geom.Line(a.x, a.y - 5, b.x, b.y - 5));
     }
 
+    this.drawDirtDecorations(graphics);
     level.obstacles.forEach((obstacle) => this.drawObstacle(graphics, obstacle));
+  }
+
+  // The soil below the terrain line is otherwise empty brown space — bury a
+  // few small fossils/gems/roots in it for kids to spot. Positions are a
+  // deterministic function of the level id + x (not Math.random()), so they
+  // stay put across the repeated drawWorld() calls a single hole gets
+  // (resize, landmark sprite arriving) instead of jittering every redraw.
+  private drawDirtDecorations(graphics: Phaser.GameObjects.Graphics) {
+    const level = this.level;
+    const worldHeight = this.visibleWorldHeight();
+    let hash = 0;
+    for (let index = 0; index < level.id.length; index += 1) {
+      hash = (hash * 31 + level.id.charCodeAt(index)) >>> 0;
+    }
+
+    const spacing = 260;
+    for (let x = 90; x < level.width - 60; x += spacing) {
+      const groundY = sampleTerrain(level.terrain, x);
+      const bandTop = groundY + 34;
+      const bandBottom = worldHeight - 28;
+      if (bandBottom - bandTop < 24) {
+        continue;
+      }
+
+      const seed = (hash + x * 2654435761) >>> 0;
+      const kind = seed % 3;
+      const px = x + ((seed >> 3) % 40) - 20;
+      const y = bandTop + (((seed >> 6) % 100) / 100) * (bandBottom - bandTop);
+
+      if (kind === 0) {
+        graphics.fillStyle(0x7fd6ff, 0.5);
+        graphics.fillCircle(px, y, 6);
+        graphics.fillStyle(0xffffff, 0.45);
+        graphics.fillCircle(px - 2, y - 2, 2);
+      } else if (kind === 1) {
+        graphics.lineStyle(3, 0x5a3b22, 0.4);
+        graphics.beginPath();
+        graphics.arc(px, y, 12, Math.PI, Math.PI * 1.8, false);
+        graphics.strokePath();
+      } else {
+        graphics.lineStyle(2, 0x8a7a63, 0.4);
+        graphics.strokeCircle(px, y, 7);
+        graphics.strokeCircle(px, y, 4);
+      }
+    }
   }
 
   private drawObstacle(graphics: Phaser.GameObjects.Graphics, obstacle: CourseObstacle) {
@@ -2306,6 +2449,15 @@ function speakParts(parts: string[]) {
   next();
 }
 
+function startSpeaking() {
+  if (!speechSupported && voKeys.size === 0) return;
+  speakFactButton.classList.add("is-speaking");
+  // Split the card text into its sentences so each can match its own clip;
+  // the joined-block key never matches (it's a composite, not a corpus line).
+  const parts = currentSpeechParts.length > 0 ? currentSpeechParts : [currentSpeechText];
+  speakParts(parts);
+}
+
 function toggleSpeaking() {
   if (!currentSpeechText) return;
 
@@ -2318,18 +2470,23 @@ function toggleSpeaking() {
     ctx.settings.set("readAloud", false);
     return;
   }
-  if (!speechSupported && voKeys.size === 0) return;
 
-  speakFactButton.classList.add("is-speaking");
-  // Split the card text into its sentences so each can match its own clip;
-  // the joined-block key never matches (it's a composite, not a corpus line).
-  const parts = currentSpeechParts.length > 0 ? currentSpeechParts : [currentSpeechText];
-  speakParts(parts);
+  startSpeaking();
   // Explicit "read this to me" gesture — persist it (ctx.settings 'readAloud',
   // engine default true). Nothing reads this back to auto-narrate on load today
   // (SpeechSynthesis without a fresh user gesture is unreliable on iPad Safari
   // anyway) — this just stops the preference resetting to "unknown" every session.
   ctx.settings.set("readAloud", true);
+}
+
+// Auto-read the hole-complete card when read-aloud is already on. This is the
+// one place auto-narration is safe: the hole-out happened inside the same
+// gesture chain as the shot that sank it (a tap), same as a fresh button
+// press, so it doesn't hit iPad Safari's no-gesture speech restriction.
+function autoReadHoleComplete() {
+  if (!currentSpeechText || !ctx.settings.get("readAloud")) return;
+  stopSpeaking();
+  startSpeaking();
 }
 
 // Attach regardless of SpeechSynthesis support — recorded clips work even where
@@ -2428,6 +2585,10 @@ game.events.on("hud:update", (state: HudState) => {
     messageTimer = window.setTimeout(() => {
       messageCard.classList.add("is-hidden");
     }, state.message.durationMs ?? 2600);
+
+    if (state.message.autoRead) {
+      autoReadHoleComplete();
+    }
   }
 });
 
