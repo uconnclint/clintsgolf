@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grown-Ups' Corner — Clint's Geography Golf Teacher Guide</title>
+<style>
+  :root {
+    --ink: #17212b;
+    --ink-soft: #4c5964;
+    --paper: #fffdf6;
+    --card: #ffffff;
+    --gold: #f4b63d;
+    --gold-soft: #fdf0d3;
+    --green: #36a854;
+    --green-soft: #e2f4e6;
+    --red: #d95745;
+    --red-soft: #fbe6e2;
+    --blue: #6bb7ff;
+    --line: #e7e0cd;
+    --shadow: 0 10px 26px rgba(23, 33, 43, 0.10);
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+
+  body {
+    margin: 0;
+    font-family: Inter, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(circle at 10% -6%, #eaf6ff 0%, rgba(234,246,255,0) 42%),
+      radial-gradient(circle at 94% 2%, #e8f6ec 0%, rgba(232,246,236,0) 40%),
+      var(--paper);
+    line-height: 1.6;
+    font-size: 16px;
+  }
+
+  .wrap { max-width: 960px; margin: 0 auto; padding: 2.4rem 1.4rem 4rem; }
+
+  /* ---------- Header ---------- */
+  header.hero {
+    background: linear-gradient(135deg, #eaf6ff 0%, #d7ecff 100%);
+    border: 3px solid #bfe0ff;
+    border-radius: 22px;
+    padding: 2rem 2rem 1.7rem;
+    box-shadow: var(--shadow);
+    position: relative;
+    overflow: hidden;
+  }
+  header.hero::after {
+    content: "🌍";
+    position: absolute;
+    font-size: 8rem;
+    right: -1rem;
+    bottom: -2.4rem;
+    opacity: 0.16;
+    transform: rotate(8deg);
+  }
+  .kicker {
+    display: inline-block;
+    background: var(--red);
+    color: #fff;
+    font-weight: 700;
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 0.32rem 0.7rem;
+    border-radius: 999px;
+    margin-bottom: 0.9rem;
+  }
+  header.hero h1 { margin: 0 0 0.4rem; font-size: 2.05rem; line-height: 1.15; letter-spacing: -0.01em; }
+  header.hero .sub { margin: 0; font-size: 1.05rem; color: #345; max-width: 46ch; }
+  .meta-row { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.2rem; }
+  .chip {
+    background: rgba(255,255,255,0.8);
+    border: 2px solid #cfe4f7;
+    border-radius: 999px;
+    padding: 0.35rem 0.85rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #2c4a63;
+  }
+  .chip b { color: var(--green); }
+
+  /* ---------- Section scaffolding ---------- */
+  section { margin-top: 2.4rem; }
+  .section-head { display: flex; align-items: center; gap: 0.7rem; margin-bottom: 1rem; }
+  .section-head .num {
+    flex: 0 0 auto;
+    width: 2.1rem;
+    height: 2.1rem;
+    border-radius: 50%;
+    background: var(--green);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    font-size: 1rem;
+    box-shadow: 0 3px 0 #237a3d;
+  }
+  .section-head h2 { margin: 0; font-size: 1.5rem; letter-spacing: -0.01em; }
+  .lede { color: var(--ink-soft); margin: -0.2rem 0 1.1rem; }
+
+  .card { background: var(--card); border: 2px solid var(--line); border-radius: 16px; padding: 1.3rem 1.4rem; box-shadow: var(--shadow); }
+  .card + .card { margin-top: 1rem; }
+
+  /* ---------- Tool list ---------- */
+  .tool { display: grid; grid-template-columns: 2.6rem 1fr; gap: 0.9rem; padding: 0.85rem 0; border-bottom: 1px dashed var(--line); }
+  .tool:last-child { border-bottom: 0; padding-bottom: 0; }
+  .tool:first-child { padding-top: 0; }
+  .tool .ico { font-size: 1.5rem; text-align: center; line-height: 2.4rem; background: var(--gold-soft); border-radius: 12px; height: 2.6rem; }
+  .tool h3 { margin: 0.15rem 0 0.25rem; font-size: 1.02rem; }
+  .tool p { margin: 0; color: var(--ink-soft); font-size: 0.95rem; }
+  .tool .ingame {
+    display: inline-block;
+    margin-top: 0.35rem;
+    font-size: 0.8rem;
+    background: var(--green-soft);
+    color: #1f6b45;
+    border-radius: 6px;
+    padding: 0.12rem 0.45rem;
+    font-weight: 600;
+  }
+
+  /* ---------- Tables ---------- */
+  .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table.std { width: 100%; border-collapse: collapse; font-size: 0.92rem; min-width: 560px; }
+  table.std caption { text-align: left; font-weight: 700; padding: 0.1rem 0 0.7rem; color: var(--ink); }
+  table.std th, table.std td { text-align: left; padding: 0.7rem 0.8rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+  table.std thead th { background: var(--green); color: #fff; font-size: 0.82rem; letter-spacing: 0.02em; }
+  table.std thead th:first-child { border-top-left-radius: 10px; }
+  table.std thead th:last-child { border-top-right-radius: 10px; }
+  table.std tbody tr:nth-child(even) { background: #fbfaf3; }
+  .code { font-family: "SF Mono", "Consolas", monospace; font-weight: 700; color: var(--red); white-space: nowrap; }
+  .std-title { font-weight: 600; }
+
+  .note {
+    background: var(--green-soft);
+    border: 2px solid #cfe9d9;
+    border-radius: 14px;
+    padding: 1rem 1.2rem;
+    margin-top: 1rem;
+    font-size: 0.9rem;
+  }
+  .note b { color: #1f6b45; }
+
+  /* ---------- Lessons ---------- */
+  .lesson { background: var(--card); border: 2px solid var(--line); border-left: 8px solid var(--blue); border-radius: 14px; padding: 1.3rem 1.4rem; box-shadow: var(--shadow); }
+  .lesson + .lesson { margin-top: 1.1rem; }
+  .lesson.b { border-left-color: var(--green); }
+  .lesson.c { border-left-color: var(--red); }
+  .lesson h3 { margin: 0 0 0.15rem; font-size: 1.18rem; }
+  .lesson .tag { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-soft); }
+  .lesson h4 { margin: 1rem 0 0.35rem; font-size: 0.82rem; letter-spacing: 0.06em; text-transform: uppercase; color: #2f7fc7; }
+  .lesson.b h4 { color: #1f6b45; }
+  .lesson.c h4 { color: var(--red); }
+  .lesson ol, .lesson ul { margin: 0.2rem 0 0; padding-left: 1.3rem; }
+  .lesson li { margin-bottom: 0.35rem; }
+  .vocab { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .vocab span { background: var(--gold-soft); border: 1px solid #efdfa4; border-radius: 8px; padding: 0.2rem 0.55rem; font-size: 0.82rem; font-weight: 600; color: #6a5a24; }
+  .btnref { font-weight: 700; color: var(--red); background: var(--red-soft); border-radius: 5px; padding: 0.02rem 0.3rem; white-space: nowrap; }
+
+  /* ---------- Conversation starters ---------- */
+  .starters { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 0.8rem; }
+  .starter { background: linear-gradient(180deg, #ffffff, #fbfdf7); border: 2px solid var(--line); border-radius: 14px; padding: 1rem 1.1rem; box-shadow: var(--shadow); }
+  .starter .q { font-weight: 600; margin: 0; }
+  .starter .why { margin: 0.4rem 0 0; font-size: 0.85rem; color: var(--ink-soft); }
+  .starter .emoji { font-size: 1.3rem; }
+
+  /* ---------- Rubric ---------- */
+  table.rubric { width: 100%; border-collapse: collapse; font-size: 0.9rem; min-width: 560px; }
+  table.rubric th, table.rubric td { border: 1px solid var(--line); padding: 0.7rem 0.8rem; vertical-align: top; text-align: left; }
+  table.rubric thead th { background: var(--red); color: #fff; }
+  table.rubric tbody th { background: var(--red-soft); color: var(--ink); width: 24%; }
+  .level-3 { background: #eef8f0; }
+  .level-2 { background: #fffbe9; }
+  .level-1 { background: #fdf0ec; }
+
+  footer.pg { margin-top: 3rem; text-align: center; color: var(--ink-soft); font-size: 0.85rem; border-top: 2px dashed var(--line); padding-top: 1.4rem; }
+
+  .callout { background: var(--red-soft); border: 2px solid #f2cabb; border-radius: 12px; padding: 0.9rem 1.1rem; font-size: 0.92rem; margin-top: 1rem; }
+  .callout b { color: var(--red); }
+
+  @media (max-width: 560px) {
+    header.hero h1 { font-size: 1.65rem; }
+    .wrap { padding: 1.6rem 1rem 3rem; }
+  }
+
+  @media print {
+    body { background: #fff; font-size: 11.5pt; }
+    .wrap { max-width: none; padding: 0; }
+    header.hero, .card, .lesson, .starter, .note { box-shadow: none; }
+    header.hero::after { display: none; }
+    section, .lesson, .card { page-break-inside: avoid; }
+    .section-head .num { box-shadow: none; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .no-print { display: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <span class="kicker">🍎 Grown-Ups' Corner</span>
+    <h1>Clint's Geography Golf</h1>
+    <p class="sub">A teacher &amp; family guide to the world-geography learning hiding inside a 140-hole mini-golf trip around all seven continents.</p>
+    <div class="meta-row">
+      <span class="chip">Grade band: <b>K–4</b></span>
+      <span class="chip">Subject: <b>Social Studies — World Geography</b></span>
+      <span class="chip">Course: <b>140 holes · 7 continents · 77 places</b></span>
+      <span class="chip">Standards: <b>Connecticut Social Studies Standards</b></span>
+    </div>
+  </header>
+
+  <!-- ============ 1. OVERVIEW ============ -->
+  <section id="overview">
+    <div class="section-head"><span class="num">1</span><h2>Overview</h2></div>
+    <p class="lede">In <strong>Clint's Geography Golf</strong>, students golf their way around the world. Every hole is a real place — Egypt, Kenya, Japan, Norway, Peru, Fiji, Antarctica — with its own terrain, weather-appropriate hazards, a famous landmark to putt around, and a short card of real geography facts. Sinking the putt is the reward; reading the card along the way is the point. Every tool below is something a student actually taps, drags, or reads in the game.</p>
+
+    <div class="card">
+      <div class="tool">
+        <div class="ico">⛳</div>
+        <div>
+          <h3>Slingshot Aim &amp; Shot</h3>
+          <p>Students drag away from the ball to aim, watch a dotted <strong>trajectory preview</strong> arc across the terrain, and release to putt. A <strong>Power</strong> meter shows how hard the shot will be. This is the physical, "aim through the landscape" mechanic that puts every terrain feature in front of the player before they commit to a shot.</p>
+          <span class="ingame">In game: drag-and-release on the ball; the Power bar, bottom-left</span>
+        </div>
+      </div>
+      <div class="tool">
+        <div class="ico">🗺️</div>
+        <div>
+          <h3>Continent &amp; Level Selectors</h3>
+          <p>Two dropdowns let a student jump straight to any of the <strong>7 continents</strong> (Africa, Asia, Europe, North America, South America, Oceania, Antarctica) and any of the <strong>20 holes</strong> within it, unlocking new holes as earlier ones are completed. Choosing a continent is choosing a place on the globe.</p>
+          <span class="ingame">In game: "Continent" and "Level" dropdowns, top HUD</span>
+        </div>
+      </div>
+      <div class="tool">
+        <div class="ico">🪧</div>
+        <div>
+          <h3>Country Fact Card</h3>
+          <p>Every hole shows a real photo or illustration of the featured landmark, the <strong>country name and flag</strong>, an <strong>environment label</strong> (e.g. "savanna," "Nile desert," "fjord valley"), and 1–3 short geography facts about that place. Facts rotate on repeat visits so the same country teaches something new each time.</p>
+          <span class="ingame">In game: the card, bottom of the screen, on every hole</span>
+        </div>
+      </div>
+      <div class="tool">
+        <div class="ico">🔊</div>
+        <div>
+          <h3>Read-Aloud Button</h3>
+          <p>A speaker button reads the current hole's facts out loud, sentence by sentence, so pre-readers and emerging readers can access the same content as strong readers.</p>
+          <span class="ingame">In game: the 🔊 button on the fact card</span>
+        </div>
+      </div>
+      <div class="tool">
+        <div class="ico">🏜️</div>
+        <div>
+          <h3>Geography-True Obstacles &amp; Hazards</h3>
+          <p>What's in the way isn't random: Egypt has <strong>sand dunes and a pyramid</strong> to putt around, Kenya has <strong>acacia roots and rough savanna grass</strong>, Antarctica has <strong>ice blocks and slick ice patches</strong>, Zambia has the <strong>rapids of Victoria Falls</strong> as a water hazard. The physical challenge on each hole is built directly from that region's real landscape.</p>
+          <span class="ingame">In game: obstacles and hazards on the course itself</span>
+        </div>
+      </div>
+      <div class="tool">
+        <div class="ico">🏅</div>
+        <div>
+          <h3>Achievement Badges</h3>
+          <p><strong>22 badges</strong> reward geography milestones, not just golf skill: <em>Africa Adventurer</em> (finish all Africa holes), <em>Asia Starter</em>, <em>Sand Saver</em> (finish a desert hole), <em>Water Watcher</em>, <em>Mountain Climber</em>, <em>Landmark Looker</em>, and a <em>World Champion</em> badge for finishing all 140 holes.</p>
+          <span class="ingame">In game: the ★ badge counter, top-left, opens the full collection</span>
+        </div>
+      </div>
+      <div class="tool">
+        <div class="ico">⭐</div>
+        <div>
+          <h3>Par, Stars &amp; Best Score</h3>
+          <p>Each hole has a par and awards 1–3 stars based on strokes taken, with a personal best saved per hole. It gives a reason to revisit a country and try to beat your own record — which means reading its fact card again.</p>
+          <span class="ingame">In game: Hole/Par/Shots tiles, top HUD; star rating on hole-out</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 2. STANDARDS ============ -->
+  <section id="standards">
+    <div class="section-head"><span class="num">2</span><h2>Standards Alignment</h2></div>
+    <p class="lede">Codes and wording below are quoted verbatim from the <strong>Connecticut Elementary and Secondary Social Studies Standards</strong> (state-adopted, aligned to Dimension 2 of the national C3 Framework). Connecticut organizes social studies as one themed course per grade; the closest, most honest match for a world-touring geography game is <strong>Grade 1's "Global Communities" unit</strong>, which is explicitly about maps, continents, and places around the globe. We also include one <strong>Grade 4 "United States Geography"</strong> standard as a skill-transfer bonus — Grade 4's course studies U.S. regions specifically, and this game gives students a chance to practice that exact same skill on a world stage.</p>
+
+    <div class="card">
+      <div class="table-scroll">
+        <table class="std">
+          <caption>Grade 1 — "Society and Ourselves," Unit 1-3: Global Communities</caption>
+          <thead>
+            <tr><th style="width:8rem">Code</th><th>Standard (verbatim)</th><th>How this game addresses it</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="code">1.Geo.3.b</td>
+              <td class="std-title">Use maps, globes, and other simple geographic models to identify the location of countries and continents.</td>
+              <td>The Continent and Level selectors are exactly this: a simple geographic model students use to locate and travel to specific countries and continents, hole by hole.</td>
+            </tr>
+            <tr>
+              <td class="code">1.Geo.3.c</td>
+              <td class="std-title">Use maps to identify cultural and environmental characteristics of places around the globe to which students have connections (e.g., family heritage, places they have visited or want to visit).</td>
+              <td>Every fact card names the country's landmark, environment, and culture-linked facts — a natural jumping-off point for students to connect a hole to a place they've visited or a family heritage.</td>
+            </tr>
+            <tr>
+              <td class="code">1.Geo.4.a</td>
+              <td class="std-title">Explain the impact of weather, climate, and environmental characteristics on the way people live around the globe (e.g., natural hazards, seasons, agriculture, housing, physical features).</td>
+              <td>Facts like "Norway is famous for deep coastal valleys called fjords" or "Namibia has the tall dunes of the Namib Desert" pair directly with that hole's matching terrain, sand, ice, or water hazard.</td>
+            </tr>
+            <tr>
+              <td class="code">1.Geo.2.b</td>
+              <td class="std-title">Use maps, graphs, photographs, and other representations to describe how geographic features affect how people live around the globe (e.g., land use, natural resources, water access).</td>
+              <td>The real photograph or illustration on every card, paired with facts about rivers, coasts, and mountains, is exactly this kind of representation.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:1rem">
+      <div class="table-scroll">
+        <table class="std">
+          <caption>Grade 4 — "United States Geography," Unit 4-1: Understanding Regions (skill-transfer bonus)</caption>
+          <thead>
+            <tr><th style="width:8rem">Code</th><th>Standard (verbatim)</th><th>How this game addresses it</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="code">4.Geo.3.a</td>
+              <td class="std-title">Use state and regional maps to describe cultural and environmental characteristics of regions (e.g., state capitals, heritage sites, national monuments).</td>
+              <td>This standard's example content is U.S.-specific, but the game builds the identical skill — using a geographic browser to describe a region's cultural and environmental characteristics and landmarks — for a Grade 4 class ready to apply it globally as enrichment.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="note">
+      <b>A note on grade fit:</b> The game's simple drag-and-putt mechanic works for Kindergarten through Grade 4, but only Grade 1's course is explicitly world-scoped in Connecticut's standards — Kindergarten, Grade 2, and Grade 3 focus on students' own community, town, and state. That makes this game strongest as a Grade 1 core geography activity, and as an enrichment or "geography center" activity in K, 2, 3, and 4. Standards alignments above are the author's reading of the official document; please verify against your district's current adoption before submitting for evaluation credit.
+    </div>
+  </section>
+
+  <!-- ============ 3. LESSON PLANS ============ -->
+  <section id="lessons">
+    <div class="section-head"><span class="num">3</span><h2>Three Ready-to-Run Lessons</h2></div>
+    <p class="lede">Each lesson runs about 20–30 minutes and can be done one-on-one, in pairs, or projected as a class. They climb in depth across the grade band.</p>
+
+    <!-- Lesson A -->
+    <div class="lesson">
+      <span class="tag">Lesson A · Grades K–1 · ~20 min</span>
+      <h3>🌍 Seven Continents, Seven Stops</h3>
+      <p><strong>Objective:</strong> Students name and locate the seven continents and describe one landmark from each.</p>
+
+      <h4>Vocabulary</h4>
+      <div class="vocab"><span>continent</span><span>globe</span><span>landmark</span><span>country</span></div>
+
+      <h4>Steps</h4>
+      <ol>
+        <li>Before playing, ask: "Can you name a continent?" List whatever students know on the board.</li>
+        <li>Open the <span class="btnref">Continent</span> dropdown together and read the seven names aloud as a class.</li>
+        <li>Pick one hole per continent (Level 1 is always the gentlest). For each, read the <span class="btnref">Country Fact Card</span> and name the landmark before putting — Pyramids in Egypt, the Great Wall in China, the Eiffel Tower in France, Uluru in Australia.</li>
+        <li>After each hole, add that continent and landmark to a running class list or a paper world map.</li>
+        <li>Finish with all seven continents named and one landmark drawn or written next to each.</li>
+      </ol>
+
+      <h4>Discussion</h4>
+      <ul>
+        <li>Which continent's landmark surprised you the most?</li>
+        <li>Which continent would you like to visit first, and why?</li>
+        <li>How is Antarctica's hole different from Africa's hole?</li>
+      </ul>
+    </div>
+
+    <!-- Lesson B -->
+    <div class="lesson b">
+      <span class="tag">Lesson B · Grades 1–2 · ~25 min</span>
+      <h3>🏜️ Read the Land</h3>
+      <p><strong>Objective:</strong> Students connect a place's environment (desert, rainforest, ice shelf, savanna) to the physical obstacles they see and putt around.</p>
+
+      <h4>Vocabulary</h4>
+      <div class="vocab"><span>environment</span><span>desert</span><span>rainforest</span><span>obstacle</span><span>hazard</span></div>
+
+      <h4>Steps</h4>
+      <ol>
+        <li>Play a desert hole (e.g. Morocco or Egypt). Before putting, ask students to predict what will slow the ball down in sand.</li>
+        <li>Read the <span class="btnref">environment label</span> on the card. Try the shot and watch what actually happens in the sand hazard.</li>
+        <li>Repeat with a rainforest hole (e.g. Madagascar or Costa Rica) and an ice hole (e.g. Greenland or Antarctica). Each time, predict first, then test.</li>
+        <li>Make a three-column chart: Environment | What's in the way | Real fact from the card.</li>
+        <li>Ask students to guess what a hole in a place NOT yet in the chart (like a mountain) might contain, before checking a mountain hole (e.g. Nepal or Switzerland).</li>
+      </ol>
+
+      <h4>Discussion</h4>
+      <ul>
+        <li>Why do you think sand slows the ball down more than grass?</li>
+        <li>What would a hole set at the beach look like?</li>
+        <li>Which environment would be hardest to golf in, and why?</li>
+      </ul>
+    </div>
+
+    <!-- Lesson C -->
+    <div class="lesson c">
+      <span class="tag">Lesson C · Grades 3–4 · ~30 min</span>
+      <h3>🔍 Compare Two Countries</h3>
+      <p><strong>Objective:</strong> Students research and compare the cultural and environmental characteristics of two countries on the same continent, using evidence from the game.</p>
+
+      <h4>Vocabulary</h4>
+      <div class="vocab"><span>compare</span><span>characteristic</span><span>region</span><span>evidence</span></div>
+
+      <h4>Steps</h4>
+      <ol>
+        <li>Choose a continent (e.g. Africa) and play two holes on it that feature different countries — Egypt and Kenya are a strong contrast.</li>
+        <li>For each country, use the 🔊 <span class="btnref">Read-Aloud</span> button and the fact card to fill in a two-column comparison sheet: landmark, environment, one geography fact, one obstacle in the way.</li>
+        <li>Circle what's the SAME between the two countries (same continent) and underline what's DIFFERENT (environment, landmark, hazards).</li>
+        <li>Students write or say 2–3 sentences: "Egypt and Kenya are both in Africa, but Egypt has ___ while Kenya has ___."</li>
+        <li>Extension: repeat with two countries on a different continent and see if the pattern of similarities/differences holds.</li>
+      </ol>
+
+      <h4>Discussion</h4>
+      <ul>
+        <li>Two countries can share a continent and still look completely different — why?</li>
+        <li>What single fact best explains why a country's terrain looks the way it does?</li>
+        <li>If you added an 8th continent, what environment would you want it to have?</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ 4. CONVERSATION STARTERS ============ -->
+  <section id="talk">
+    <div class="section-head"><span class="num">4</span><h2>Conversation Starters</h2></div>
+    <p class="lede">Quick prompts for the car ride home or a table share-out — each turns a golf moment into geography talk.</p>
+    <div class="starters">
+      <div class="starter"><span class="emoji">🚩</span><p class="q">"What country did you visit today, and what's it famous for?"</p><p class="why">Recaps the landmark and fact card in the student's own words.</p></div>
+      <div class="starter"><span class="emoji">🏖️</span><p class="q">"What got in your way on that hole, and why do you think it was there?"</p><p class="why">Connects an obstacle back to that region's real environment.</p></div>
+      <div class="starter"><span class="emoji">🧭</span><p class="q">"If you could add one more hole to any continent, what country would you pick?"</p><p class="why">Prompts them to name more places within a continent.</p></div>
+      <div class="starter"><span class="emoji">🏅</span><p class="q">"Which badge are you closest to earning?"</p><p class="why">Most badges are geography milestones, not golf skill — a great excuse to talk about what's left to explore.</p></div>
+      <div class="starter"><span class="emoji">🌦️</span><p class="q">"Was that hole hot, cold, wet, or dry? How could you tell?"</p><p class="why">Builds climate vocabulary from what they saw on screen.</p></div>
+      <div class="starter"><span class="emoji">🗺️</span><p class="q">"Which continent have you finished the most holes on? Which one is still a mystery?"</p><p class="why">Uses the unlock/star progress as a map of what they've explored.</p></div>
+    </div>
+  </section>
+
+  <!-- ============ 5. RUBRIC ============ -->
+  <section id="rubric">
+    <div class="section-head"><span class="num">5</span><h2>Capstone Rubric — "Design Your Own Hole"</h2></div>
+    <p class="lede">A capstone task: students pick a real country that isn't already featured (or one they want to learn more about), research it, and describe a golf hole that represents its geography — landmark, environment, and one obstacle — before sharing it with the class. Score each row from 3 (Confident) to 1 (Beginning).</p>
+
+    <div class="card">
+      <div class="table-scroll">
+        <table class="rubric">
+          <thead>
+            <tr>
+              <th>Criterion</th>
+              <th>Level 3 — Confident</th>
+              <th>Level 2 — Developing</th>
+              <th>Level 1 — Beginning</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th>Location</th>
+              <td class="level-3">Correctly names the country's continent and points to it on a map or globe.</td>
+              <td class="level-2">Names the correct continent with help.</td>
+              <td class="level-1">Cannot place the country on a continent.</td>
+            </tr>
+            <tr>
+              <th>Landmark &amp; Environment</th>
+              <td class="level-3">Names a real landmark and describes the environment (desert, rainforest, coast, etc.) with a supporting fact.</td>
+              <td class="level-2">Names a landmark or environment, but not both, or without a supporting fact.</td>
+              <td class="level-1">Landmark or environment is missing or invented.</td>
+            </tr>
+            <tr>
+              <th>Obstacle Reasoning</th>
+              <td class="level-3">Chooses an obstacle (sand, water, ice, rough, etc.) and clearly explains why it fits that country's real geography.</td>
+              <td class="level-2">Chooses a fitting obstacle but reasoning is thin or unclear.</td>
+              <td class="level-1">Obstacle doesn't connect to the country's geography.</td>
+            </tr>
+            <tr>
+              <th>Communication</th>
+              <td class="level-3">Presents the hole design clearly, in complete sentences, using at least two geography vocabulary words.</td>
+              <td class="level-2">Presents with some support; uses one vocabulary word.</td>
+              <td class="level-1">Presentation is unclear or missing vocabulary.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="callout">
+      <b>Extension:</b> Let students play the closest real hole to their designed country (same continent, similar environment) and compare what the game actually built to what they imagined.
+    </div>
+  </section>
+
+  <footer class="pg">
+    <p>Grown-Ups' Corner · Clint's Geography Golf · Grades K–4 · Prints cleanly on Letter/A4.<br>
+    Standards quoted verbatim from the Connecticut Elementary and Secondary Social Studies Standards (state-adopted, aligned to the national C3 Framework, Dimension 2: Geography). Alignments are the author's; verify against your district's current adoption.</p>
+  </footer>
+
+</div>
+</body>
+</html>

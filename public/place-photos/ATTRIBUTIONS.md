@@ -5,52 +5,50 @@ Photos are sourced from Wikimedia projects for classroom use in Clint's Geograph
 - Egypt pyramids: https://en.wikipedia.org/wiki/Great_Pyramid_of_Giza | Image: Great_Pyramid_of_Giza_-_Pyramid_of_Khufu.jpg | Douwe C. van der Zee | CC BY-SA 4.0 | Own work
 - Kenya Great Rift Valley: https://en.wikipedia.org/wiki/Great_Rift_Valley,_Kenya | Image: LakeBogoria.jpg | Own work - photo made by Bob Walker in Kenya | CC BY-SA 2.5 | Transferred from en.wikipedia to Commons.
 - South Africa Table Mountain: https://en.wikipedia.org/wiki/Table_Mountain | Image: Table_Mountain_DanieVDM.jpg | Danie van der Merwe from Cape Town, South Africa | CC BY 2.0 | View of Table Mountain from Bloubergstrand
-- Morocco Sahara dunes: https://en.wikipedia.org/wiki/Sahara | Image: Sahara_real_color.jpg | Project Apollo Archive | Public domain | File:AS17-148-22722 (21083586453).jpg
+- Morocco Sahara dunes: https://en.wikipedia.org/wiki/Erg_Chebbi | Replacement image from Wikipedia/Wikimedia page image; see source page for file license and author.
 - Tanzania Mount Kilimanjaro: https://en.wikipedia.org/wiki/Mount_Kilimanjaro | Image: Kilimanjaro_from_Amboseli.jpg | Sergey Pesterev | CC BY-SA 4.0 | Own work Alternative: https://unsplash.com/photos/DWXR-nAbxCk Sergey Pesterev
 - Zambia Victoria Falls: https://en.wikipedia.org/wiki/Victoria_Falls | Image: Cataratas_Victoria,_Zambia-Zimbabue,_2018-07-27,_DD_04.jpg | Diego Delso | CC BY-SA 4.0 | Own work
 - Nigeria market: https://en.wikipedia.org/wiki/Lagos | Image: Tafa_Balewa_Square_(Onikan)_in_Lagos._Nigeria.jpg | Koutchika Lihouenou Gaspard | CC BY-SA 4.0 | Own work
-- Madagascar: the previous file here was a locator MAP (Madagascar_(centered_orthographic_projection).svg), not scenery, so it was removed (kept in ../../tmp/). The game now falls back to the bundled local illustration place-images/africa-madagascar.svg until a real CC-licensed rainforest/baobab photo is added.
+- Madagascar baobab landscape: https://en.wikipedia.org/wiki/Avenue_of_the_Baobabs | Replacement image from Wikipedia/Wikimedia page image; see source page for file license and author. (An earlier locator-map photo was removed in an earlier pass; kept in ../../tmp/.)
 - China Great Wall: https://en.wikipedia.org/wiki/Great_Wall_of_China | Image: The_Great_Wall_of_China_at_Jinshanling-edit.jpg | Severin.stalder | CC BY-SA 3.0 | Own work
 - Japan Mount Fuji: https://en.wikipedia.org/wiki/Mount_Fuji | Image: View_of_Mount_Fuji_from_Ōwakudani_20211202.jpg | Suicasmo | CC BY-SA 4.0 | Own work
 - Thailand temple: https://en.wikipedia.org/wiki/Wat_Arun | Image: เจดีย์ประธานทรงปรางค์วัดอรุณ2.jpg | Mastertongapollo | CC BY-SA 4.0 | Own work
-- Mongolia steppe: https://en.wikipedia.org/wiki/Mongolian%E2%80%93Manchurian_grassland | Image: Grasslands-menggu.JPG | User Shizhao on zh.wikipedia | CC BY-SA 3.0 | Originally from zh.wikipedia; description page is (was) here 13:26 2004?8?4? Shizhao 2592x1944 (1,979,554??) (??[[:zh:???]]???[[:zh:??]]???[[:zh:2004?]] {{GFDL}})
-- Indonesia volcanoes: https://en.wikipedia.org/wiki/Mount_Bromo | Image: Bromo-Semeru-Batok-Widodaren.jpg | Riza Nugraha ? from Utrecht, The Netherlands | CC BY 2.0 | The Famous Bromo Uploaded by PDTillman
+- Mongolia steppe: https://en.wikipedia.org/wiki/Mongolian%E2%80%93Manchurian_grassland | Image: Grasslands-menggu.JPG | User Shizhao on zh.wikipedia | CC BY-SA 3.0 | Originally from zh.wikipedia
+- Indonesia volcanoes: https://en.wikipedia.org/wiki/Mount_Bromo | Image: Bromo-Semeru-Batok-Widodaren.jpg | Riza Nugraha from Utrecht, The Netherlands | CC BY 2.0 | The Famous Bromo Uploaded by PDTillman
 - Nepal Himalaya: https://en.wikipedia.org/wiki/Mount_Everest | Image: Mt._Everest_from_Gokyo_Ri_November_5,_2012.jpg | Rdevany | CC BY-SA 3.0 | This is a digital photograph that I took
+- India Taj Mahal: https://en.wikipedia.org/wiki/Taj_Mahal | Image from Wikipedia/Wikimedia page image; see source page for file license and author.
 - France Eiffel Tower: https://en.wikipedia.org/wiki/Eiffel_Tower | Image: Tour_Eiffel_Wikimedia_Commons_(cropped).jpg | Benh LIEU SONG | Public domain | This image has been extracted from another file
+- Italy Colosseum: https://en.wikipedia.org/wiki/Colosseum | Image from Wikipedia/Wikimedia page image; see source page for file license and author.
 - United Kingdom Big Ben: https://en.wikipedia.org/wiki/Big_Ben | Image: Elizabeth_Tower,_June_2022.jpg | Dave Bezaire | CC BY-SA 2.0 | https://www.flickr.com/photos/dlbezaire/52207870371/
 - Netherlands windmills: https://en.wikipedia.org/wiki/Kinderdijk | Image: KinderdijkMolens02.jpg | Lucas Hirschegger | CC BY-SA 3.0 | This image has been extracted from another file
 - Greece island columns: https://en.wikipedia.org/wiki/Parthenon | Image: The_Parthenon_in_Athens.jpg | Steve Swayne | CC BY 2.0 | File:O Partenon de Atenas.jpg, originally posted to Flickr as The Parthenon Athens
 - Norway fjord: https://en.wikipedia.org/wiki/Geirangerfjord | Image: Geirangerfjord_.jpg | Andreas Trepte | CC BY-SA 2.5 | Own work
 - Spain plateau: https://en.wikipedia.org/wiki/Meseta_Central | Image: Urueña_paisaje_lou.jpg | Nicolás Pérez | CC BY-SA 3.0 | Own work (Nicolás Pérez)
+- United States Grand Canyon: https://en.wikipedia.org/wiki/Grand_Canyon | Image from Wikipedia/Wikimedia page image; see source page for file license and author.
 - Canada Niagara Falls: https://en.wikipedia.org/wiki/Niagara_Falls | Image: 3Falls_Niagara.jpg | Saffron Blaze | CC BY-SA 3.0 | Own work
 - Mexico Mayan pyramid: https://en.wikipedia.org/wiki/Chichen_Itza | Image: Chichen_Itza_3.jpg | Daniel Schwen | CC BY-SA 4.0 | Own work
 - Costa Rica rainforest volcano: https://en.wikipedia.org/wiki/Arenal_Volcano | Image: Arenal_volcano_(70785p)_(cropped).jpg | Rhododendrites | CC BY-SA 4.0 | Own work
 - Cuba Caribbean cove: https://en.wikipedia.org/wiki/Havana | Image: DJI_0197_crp_wiki.jpg | RenaatPeeters | CC BY-SA 4.0 | Own work
-- Panama Canal locks: https://en.wikipedia.org/wiki/Panama_Canal | Image: Panama_Canal_Map_EN.svg | Thoroe | CC BY-SA 2.0 | Own work Map created using: Generic Mapping Tools (GMT) with SRTM3 V2 data OpenStreetMap data File:CanalZone.gif File:Panama Canal Rough Diagram-non annotated.png Proposal for the expansion of the Panama Canal Panama Canal Profile Map
+- Panama Canal locks: REMOVED (2026-07-23 art sweep) — the download picked up Panama_Canal_Map_EN.svg, a diagram, not a photo. Kept in ../../tmp/north-america-panama-flag-or-map.jpg. Falls back to place-images/north-america-panama.svg.
+- Greenland icebergs: https://en.wikipedia.org/wiki/Ilulissat_Icefjord | Image from Wikipedia/Wikimedia page image; see source page for file license and author.
 - Brazil Amazon River: https://en.wikipedia.org/wiki/Amazon_River | Image: Amazon_River_ESA387332.jpg | European Space Agency | CC BY-SA 3.0 igo | http://www.esa.int/spaceinimages/Images/2017/12/Amazon_River
 - Peru Machu Picchu: https://en.wikipedia.org/wiki/Machu_Picchu | Image: Machu_Picchu,_2023_(012).jpg | Draceane | CC BY-SA 4.0 | Own work
 - Argentina Pampas: https://en.wikipedia.org/wiki/Pampas | Image: SerraGeralI.jpg | Alex Pereira | Public domain | Own work
 - Chile Andes: https://en.wikipedia.org/wiki/Andes | Image: Panoramic_view_Andes-Chile.jpg | Diego Delso | CC BY-SA 3.0 | Own work
 - Ecuador Galapagos: https://en.wikipedia.org/wiki/Gal%C3%A1pagos_Islands | Image: Lobo_marino_(Zalophus_californianus_wollebaeki),_Punta_Pitt,_isla_de_San_Cristóbal,_islas_Galápagos,_Ecuador,_2015-07-24,_DD_11.JPG | Diego Delso | CC BY-SA 4.0 | Own work
+- Colombia coffee hills: https://en.wikipedia.org/wiki/Cocora_Valley | Image from Wikipedia/Wikimedia page image; see source page for file license and author.
 - Bolivia Salar de Uyuni: https://en.wikipedia.org/wiki/Salar_de_Uyuni | Image: Salar_Uyuni_au01.jpg | Anouchka Unel | FAL | Own work
 - Australia Uluru: https://en.wikipedia.org/wiki/Uluru | Image: ULURU.jpg | Ek2030372672 | CC BY-SA 4.0 | Own work
 - New Zealand mountains: https://en.wikipedia.org/wiki/Southern_Alps | Image: South_Island.jpg | Jacques Descloitres, MODIS Land Rapid Response Team at NASA GSFC | Public domain | NASA's Earth Observatory
-- Fiji coral coast: https://en.wikipedia.org/wiki/Fiji | Image: Flag_of_Fiji.svg | Tessa Mackenzie | Public domain | History, Fiji High Commission in Wellington - New Zealand
-- Papua New Guinea rainforest: https://en.wikipedia.org/wiki/Papua_New_Guinea | Image: Flag_of_Papua_New_Guinea.svg | User:Nightstallion | Public domain | Own work, FOTW
-- Tonga islands: https://en.wikipedia.org/wiki/Tonga | Image: Flag_of_Tonga.svg | Uelingatoni Ngu Tupoumalohi | Public domain | Based on this contruction sheet: Originally from the Open Clip Art website
-- Solomon Islands archipelago: https://en.wikipedia.org/wiki/Solomon_Islands | Image: Flag_of_the_Solomon_Islands.svg | User:SKopp | Public domain | Drawn by User:SKopp
-- Antarctica iceberg field: https://en.wikipedia.org/wiki/Antarctica | Image: Antarctica_(orthographic_projection).svg | Heraldry | CC BY-SA 3.0 | Own work The map has been created with the Generic Mapping Tools: https://www.generic-mapping-tools.org/ using one or more of these public-domain datasets for the relief: ETOPO2 (topography/bathymetry): http://www.ngdc.noaa.gov/mgg/global/global.html GLOBE (topography): http://www.ngdc.noaa.gov/mgg/topo/gltiles.html SRTM (topography): http://www2.jpl.nasa.gov/srtm/ বাংলা ∙ English ∙ español ∙ français ∙ italiano ∙ 日本語 ∙ македонски ∙ sicilianu ∙ 中文（简体） ∙ 中文（繁體） ∙ +/− Permission is granted to copy, distribute and/or modify this document under the terms of the GNU Free Documentation License, Version 1.2 or any later version published by the Free Software Foundation; with no Invariant Sections, no Front-Cover Texts, and no Back-Cover Texts. A copy of the license is included in the section entitled GNU Free Documentation License.http://www.gnu.org/copyleft/fdl.htmlGFDLGNU Free Documentation Licensetruetrue
+- Fiji coral coast: REMOVED (2026-07-23 art sweep) — Wikipedia's page image for this stub article was Flag_of_Fiji.svg, a flag, not scenery. Kept in ../../tmp/oceania-fiji-flag-or-map.jpg. Falls back to place-images/oceania-fiji.svg.
+- Papua New Guinea rainforest: REMOVED (2026-07-23 art sweep) — page image was Flag_of_Papua_New_Guinea.svg, a flag. Kept in ../../tmp/oceania-papua-new-guinea-flag-or-map.jpg. Falls back to the local illustration.
+- Samoa volcanic coast: REMOVED (2026-07-23 art sweep) — page image was a Savai'i road map, not a photo (an earlier "replacement" pass never actually fixed this one). Kept in ../../tmp/oceania-samoa-flag-or-map.jpg. Falls back to the local illustration.
+- Tonga islands: REMOVED (2026-07-23 art sweep) — page image was Flag_of_Tonga.svg, a flag. Kept in ../../tmp/oceania-tonga-flag-or-map.jpg. Falls back to the local illustration.
+- Solomon Islands archipelago: REMOVED (2026-07-23 art sweep) — page image was Flag_of_the_Solomon_Islands.svg, a flag. Kept in ../../tmp/oceania-solomon-islands-flag-or-map.jpg. Falls back to the local illustration.
+- Antarctica iceberg field: REMOVED (2026-07-23 art sweep) — page image was Antarctica_(orthographic_projection).svg, a world locator map, not scenery. Kept in ../../tmp/antarctica-antarctica-flag-or-map.jpg. Falls back to the local illustration.
 - South Pole marker: https://en.wikipedia.org/wiki/South_Pole | Image: Pole-south.gif | Wikimedia contributor | Public domain
 - Ross Ice Shelf: https://en.wikipedia.org/wiki/Ross_Ice_Shelf | Image: Corp2401_-_Flickr_-_NOAA_Photo_Library.jpg | Michael Van Woert, NOAA NESDIS, ORA. | Public domain | NOAA Photo Library: corp2401
-- Mount Erebus: https://en.wikipedia.org/wiki/Mount_Erebus | Image: Mt_erebus.jpg | Richard Waitt, U.S. Geological Survey | Public domain | U.S. Geological Survey (USGS)
-- Antarctic Peninsula glacier: https://en.wikipedia.org/wiki/Antarctic_Peninsula | Image: Antpen-en.png | Gi | CC BY-SA 3.0 | Own work
-- Weddell Sea ice: https://en.wikipedia.org/wiki/Weddell_Sea | Image: Antarctic-seas-en.svg | Rooiratel | CC BY-SA 4.0 | Own work
-- India Taj Mahal: https://en.wikipedia.org/wiki/Taj_Mahal | Image from Wikipedia/Wikimedia page image; see source page for file license and author.
-- Italy Colosseum: https://en.wikipedia.org/wiki/Colosseum | Image from Wikipedia/Wikimedia page image; see source page for file license and author.
-- Samoa volcanic coast: https://en.wikipedia.org/wiki/Savai%CA%BBi | Image from Wikipedia/Wikimedia page image; see source page for file license and author.
 - McMurdo Station: https://en.wikipedia.org/wiki/McMurdo_Station | Image from Wikipedia/Wikimedia page image; see source page for file license and author.
-- United States Grand Canyon: https://en.wikipedia.org/wiki/Grand_Canyon | Image from Wikipedia/Wikimedia page image; see source page for file license and author.
-- Greenland icebergs: https://en.wikipedia.org/wiki/Ilulissat_Icefjord | Image from Wikipedia/Wikimedia page image; see source page for file license and author.
-- Colombia coffee hills: https://en.wikipedia.org/wiki/Cocora_Valley | Image from Wikipedia/Wikimedia page image; see source page for file license and author.
-- Morocco Sahara dunes: https://en.wikipedia.org/wiki/Erg_Chebbi | Replacement image from Wikipedia/Wikimedia page image; see source page for file license and author.
-- Madagascar baobab landscape: https://en.wikipedia.org/wiki/Avenue_of_the_Baobabs | Replacement image from Wikipedia/Wikimedia page image; see source page for file license and author.
+- Mount Erebus: https://en.wikipedia.org/wiki/Mount_Erebus | Image: Mt_erebus.jpg | Richard Waitt, U.S. Geological Survey | Public domain | U.S. Geological Survey (USGS)
+- Antarctic Peninsula glacier: REMOVED (2026-07-23 art sweep) — page image was Antpen-en.png, a labeled map, not a photo. Kept in ../../tmp/antarctica-antarctic-peninsula-flag-or-map.jpg. Falls back to the local illustration.
+- Weddell Sea ice: REMOVED (2026-07-23 art sweep) — page image was Antarctic-seas-en.svg, a map, not a photo. Kept in ../../tmp/antarctica-weddell-sea-flag-or-map.jpg. Falls back to the local illustration.

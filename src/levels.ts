@@ -486,7 +486,10 @@ function generateHazards(
   difficulty: number,
 ) {
   const random = mulberry32(seed + 1618);
-  const count = 1 + Math.floor(difficulty / 7) + (random() > 0.58 ? 1 : 0);
+  // Holes 2-3 (right after the hazard-free tutorial) stay mostly hazard-free
+  // too, so the difficulty ramp doesn't jump straight from "open fairway" to
+  // "hazards everywhere" — the fuller gauntlet resumes at hole 4+.
+  const count = difficulty <= 3 ? (random() > 0.75 ? 1 : 0) : 1 + Math.floor(difficulty / 7) + (random() > 0.58 ? 1 : 0);
   const result: Hazard[] = [];
 
   for (let index = 0; index < count; index += 1) {
@@ -743,10 +746,22 @@ function environmentForPlace(config: ContinentConfig, place: PlaceFact) {
   return byContinent[config.id][place.name] ?? config.environments[0];
 }
 
-function obstacleName(config: ContinentConfig, place: PlaceFact, kind: ObstacleKind) {
+// Kenya/Tanzania obstacles all used to say "acacia root" no matter the kind or
+// how many appeared on a hole — vary by kind (and rotate within a kind via
+// `index`) so a busy hole doesn't read the same obstacle name three times.
+const SAVANNA_OBSTACLE_NAMES: Partial<Record<ObstacleKind, string[]>> = {
+  wood: ["acacia root", "thorn scrub root"],
+  stone: ["sun-baked boulder", "termite mound stone"],
+  mound: ["termite mound", "anthill ridge"],
+};
+
+function obstacleName(config: ContinentConfig, place: PlaceFact, kind: ObstacleKind, index = 0) {
   if (config.id === "africa") {
     if (place.name === "Egypt") return kind === "mound" ? "desert dune" : "ancient stone block";
-    if (place.name === "Kenya" || place.name === "Tanzania") return "acacia root";
+    if (place.name === "Kenya" || place.name === "Tanzania") {
+      const pool = SAVANNA_OBSTACLE_NAMES[kind] ?? ["acacia root"];
+      return pool[index % pool.length];
+    }
     if (place.name === "Morocco") return "sahara dune";
     if (place.name === "Madagascar") return "rainforest log";
     return kind === "crate" ? "market crate" : "savanna rock";
@@ -850,9 +865,11 @@ function generateObstacles(
   difficulty: number,
 ) {
   const random = mulberry32(seed + 808);
-  // More obstacles for a busier, more challenging course (was 1-3): ~2 on early
-  // holes up to ~5 on the hardest. Set-piece features add even more on top.
-  const desired = Math.min(5, 2 + Math.floor(difficulty / 5));
+  // More obstacles for a busier, more challenging course (was 1-3): ~2 on
+  // early holes up to ~5 on the hardest. Set-piece features add even more on
+  // top. Holes 2-3 ease down to a single obstacle right after the
+  // hazard-free tutorial hole — the fuller gauntlet resumes at hole 4+.
+  const desired = difficulty <= 3 ? 1 : Math.min(5, 2 + Math.floor((difficulty - 4) / 4));
   const result: CourseObstacle[] = [];
   const obstacleKinds = obstacleKindsForPlace(config, place);
 
@@ -895,7 +912,7 @@ function generateObstacles(
       width: widthValue,
       height: clamp(height, 24, 68),
       kind,
-      name: obstacleName(config, place, kind),
+      name: obstacleName(config, place, kind, index),
     });
   }
 
