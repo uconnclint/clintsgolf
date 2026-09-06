@@ -158,6 +158,7 @@ function loadLevel(globalIndex: number) {
   // to fire.
   ball.mesh.rotation.set(0, 0, 0);
   ball.resetTrail(rest.x);
+  freezeWatchdog.reset();
   cameraRig.jumpTo(rest.x, rest.y);
   post.setLevel(level);
 }
@@ -179,7 +180,73 @@ function applyCameraPreset(preset: CameraPreset) {
   cameraRig.jumpTo(rest.x, rest.y);
 }
 
+/**
+ * Freeze watchdog.
+ *
+ * A player reported the game "freezing" on a hole, with nothing in the console
+ * but an unrelated deprecation warning. That symptom class — the scene still
+ * rendering while play stops dead — is what happens if the simulation is gated
+ * off but the render loop keeps running (physics.advance() returns early while
+ * an aim is active, for instance, and banks no time).
+ *
+ * I could not reproduce it, so this does not attempt a fix. It detects the
+ * condition and prints one diagnostic snapshot, so the next occurrence arrives
+ * with evidence attached instead of being a mystery. It logs at most once per
+ * hole and costs two number comparisons a frame.
+ */
+function createFreezeWatchdog() {
+  const STUCK_SECONDS = 2.5;
+  let lastX = NaN;
+  let lastY = NaN;
+  let stuckFor = 0;
+  let reported = false;
+
+  return {
+    reset() {
+      lastX = NaN;
+      lastY = NaN;
+      stuckFor = 0;
+      reported = false;
+    },
+    tick(dt: number) {
+      const play = getPlay();
+      if (!play || reported) return;
+      const b = play.physics.ball;
+      // Only interesting while the ball is meant to be moving: carrying real
+      // velocity but not actually going anywhere.
+      const speed = Math.hypot(b.vx, b.vy);
+      const moved = Math.abs(b.x - lastX) > 1e-6 || Math.abs(b.y - lastY) > 1e-6;
+      lastX = b.x;
+      lastY = b.y;
+      if (speed < 1 || moved) {
+        stuckFor = 0;
+        return;
+      }
+      stuckFor += dt;
+      if (stuckFor < STUCK_SECONDS) return;
+      reported = true;
+      console.warn(
+        "[golf] FREEZE DETECTED — the ball has velocity but has not moved for " +
+          `${STUCK_SECONDS}s of simulated time. Diagnostic snapshot:`,
+        {
+          hole: level.globalIndex,
+          holeId: level.id,
+          ball: { x: b.x, y: b.y, vx: b.vx, vy: b.vy, speed },
+          holeComplete: play.physics.holeComplete,
+          aiming: play.isAiming(),
+          followBall,
+          cameraPreset,
+          layers: active.map((a) => a.name),
+        },
+      );
+    },
+  };
+}
+
+const freezeWatchdog = createFreezeWatchdog();
+
 loadLevel(0);
+
 
 const loop = createLoop({
   update: (dt) => {
@@ -196,6 +263,7 @@ const loop = createLoop({
         y: pxToWorldY(live.y),
       };
     }
+    freezeWatchdog.tick(dt);
     if (followBall) cameraSubject = { ...ballWorld };
     // Drives the rig at the fixed rate AND suppresses the post chain's
     // wall-clock tick for this frame — see the note on cameraSubject.

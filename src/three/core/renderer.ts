@@ -89,7 +89,14 @@ export function createRenderer(host: HTMLElement): RenderTarget {
   renderer.toneMapping = THREE.NoToneMapping;
 
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  // PCF, not PCFSoft. three 0.185 deprecated PCFSoftShadowMap and silently
+  // downgrades it to PCFShadowMap on the first shadow render, warning once —
+  // which means the shadows were never actually soft, and every bias and
+  // frustum value in sky.ts was tuned against PCF without anyone realising.
+  // Setting it explicitly is therefore a visual no-op and removes the warning.
+  // Switching to VSMShadowMap would give genuinely soft shadows but needs its
+  // own bias tuning, so it is a deliberate change, not a drop-in.
+  renderer.shadowMap.type = THREE.PCFShadowMap;
 
   host.appendChild(canvas);
 
