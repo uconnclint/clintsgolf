@@ -9,123 +9,31 @@
     <meta name="theme-color" content="#17212b" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <title>Clint's Geography Golf</title>
+    <title>Mr. M's Golf</title>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 100%; height: 100%; background: #17212b; overflow: hidden; }
+      /* Sized in % rather than vw/vh: the embedded preview harness reports a
+         zero-size viewport in some launch paths, and a 0px canvas kills the
+         WebGL context permanently. See reference/VERIFY_HARNESS.md. */
+      #game-container { position: absolute; inset: 0; width: 100%; height: 100%; }
+      body.capture-clean .hud-layer { display: none; }
+    </style>
   </head>
   <body>
-    <main id="app">
-      <section id="game-shell" aria-label="Clint's Geography Golf">
-        <div id="game-container"></div>
+    <div id="game-container"></div>
+    <script type="module" src="/src/three/main.ts"></script>
+    <!--
+      The HUD and curriculum surface (score, fact card, read-aloud, level
+      navigation, badges). Loaded as a SECOND module rather than being imported
+      by main.ts so the HUD workstream never has to edit a file the renderer
+      workstreams own. Module scripts execute in document order, so `window.__golf`
+      and the play session already exist by the time this runs; it also polls
+      defensively in case a layer build threw.
 
-        <div class="hud hud-top">
-          <div class="score-tile">
-            <span>Hole</span>
-            <strong id="hole-label">1</strong>
-          </div>
-          <div class="score-tile">
-            <span>Par</span>
-            <strong id="par-label">3</strong>
-          </div>
-          <div class="score-tile">
-            <span>Shots</span>
-            <strong id="shots-label">0</strong>
-          </div>
-          <div class="level-strip">
-            <label for="continent-select">Continent</label>
-            <select id="continent-select" aria-label="Choose continent"></select>
-          </div>
-          <div class="level-strip compact">
-            <label for="level-select">Level</label>
-            <select id="level-select" aria-label="Choose level"></select>
-          </div>
-          <div class="hud-actions">
-            <button id="prev-button" type="button" aria-label="Previous level">‹</button>
-            <button id="restart-button" type="button" aria-label="Restart level">↻</button>
-            <button id="next-button" type="button" aria-label="Next level">›</button>
-            <button id="mute-button" type="button" aria-label="Mute or unmute sound" aria-pressed="false">🔇</button>
-          </div>
-        </div>
-
-        <button id="achievements-button" class="achievements-button" type="button" aria-label="Open achievements">
-          <span>★</span>
-          <strong id="achievements-count">0/22</strong>
-        </button>
-
-        <aside class="fact-card" aria-live="polite">
-          <img
-            id="place-image"
-            class="place-image"
-            src="./place-images/world-tour.png"
-            alt="Illustrated geography scene"
-            />
-            <div class="fact-content">
-              <div class="fact-kicker">
-              <span id="continent-chip" class="continent-chip">Africa</span>
-            </div>
-            <div class="fact-heading">
-              <div>
-                <strong id="landmark-label">Pyramids</strong>
-                <span id="country-label">Egypt</span>
-                <small id="environment-label">Nile desert</small>
-              </div>
-              <button id="speak-fact-button" class="speak-fact-button" type="button" aria-label="Read facts aloud">🔊</button>
-            </div>
-            <ul id="fact-list" class="fact-list">
-              <li id="fact-text">Aim by dragging away from the ball, then release.</li>
-            </ul>
-          </div>
-        </aside>
-
-        <div class="power-card" aria-hidden="true">
-          <span>Power</span>
-          <div class="power-bar"><i id="power-fill"></i></div>
-        </div>
-
-        <div id="message-card" class="message-card is-hidden" role="status" aria-live="polite">
-          <strong id="message-title">Nice shot</strong>
-          <span id="message-body">Keep going.</span>
-        </div>
-
-        <div id="achievement-toast" class="achievement-toast is-hidden" role="status" aria-live="polite">
-          <span class="badge-icon" id="achievement-toast-icon" aria-hidden="true"></span>
-          <div>
-            <strong id="achievement-toast-title">Award unlocked</strong>
-            <p id="achievement-toast-text">New badge collected.</p>
-          </div>
-        </div>
-
-        <section
-          id="achievements-panel"
-          class="achievements-panel is-hidden"
-          aria-labelledby="achievements-title"
-          aria-modal="true"
-          role="dialog"
-        >
-          <header>
-            <div>
-              <span>Awards</span>
-              <strong id="achievements-title">Badge Collection</strong>
-            </div>
-            <button id="achievements-close-button" type="button" aria-label="Close achievements">×</button>
-          </header>
-          <div id="achievements-list" class="achievements-list"></div>
-        </section>
-
-        <div id="splash-screen" class="splash-screen" role="dialog" aria-labelledby="splash-title" aria-modal="true">
-          <button id="start-button" class="start-button start-button--image" type="button" aria-label="Start">
-            <img src="./mr-ms-golf-splash.jpg" alt="Mr. M's Golf — tap to start" />
-            <span id="splash-title" class="visually-hidden">Start</span>
-          </button>
-          <a
-            class="teacher-guide-link"
-            href="./teacher-guide.html"
-            target="_blank"
-            rel="noopener"
-            >🍎 Grown-Ups' Corner (Teacher Guide &amp; Standards)</a
-          >
-          <span class="splash-copyright">© 2026 Clint McLeod</span>
-        </div>
-      </section>
-    </main>
-    <script type="module" src="/src/main.ts"></script>
+      Its root element carries `class="hud-layer"`, so the capture-clean rule
+      above hides the entire HUD for pure-render captures.
+    -->
+    <script type="module" src="/src/three/ui/index.ts"></script>
   </body>
 </html>

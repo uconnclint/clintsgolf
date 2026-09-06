@@ -73,8 +73,11 @@ export default defineConfig({
       // built. Both are emitted to dist/; three.html is an unlisted page nothing
       // links to, so publishing it does not change what players see.
       input: {
+        // index.html IS the Three.js remaster — it was promoted to the root so
+        // the site serves it by default. The original Phaser game is still built
+        // and shipped, reachable at /classic, as a working fallback.
         index: resolve(__dirname, "index.html"),
-        three: resolve(__dirname, "three.html"),
+        classic: resolve(__dirname, "classic.html"),
       },
     },
     // Vite's default target (~Chrome87/Safari14-era) predates top-level await, which
